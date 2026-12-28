@@ -8,7 +8,28 @@ import Foundation
 /// iOS runs one VPN at a time, so starting ours replaces the owner's. When a
 /// VPN they already run returns 10.7.0.1 to this phone, use it as it is.
 @MainActor final class RecoveryTunnel {
-    static let providerID=(Bundle.main.bundleIdentifier ?? "io.github.ibrata2.ibradive")+".route"
+    /// Signing apps may rename the extension, so ask the one that is installed.
+    static let providerID=installedRoute ?? (Bundle.main.bundleIdentifier ?? "io.github.ibrata2.ibradive")+".route"
+    private static let installedRoute:String? = {
+        guard let folder=Bundle.main.builtInPlugInsURL,
+              let found=try? FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil) else {return nil}
+        return found.compactMap(Bundle.init(url:)).first {
+            ($0.infoDictionary?["NSExtension"] as? [String:Any])?["NSExtensionPointIdentifier"] as? String == "com.apple.networkextension.packet-tunnel"
+        }?.bundleIdentifier
+    }()
+    /// What signing left of the extension: whether it is there, under which
+    /// name, and whether its certificate and the app's allow a packet tunnel.
+    private static let signing:String = {
+        func allows(_ folder:URL?)->String {
+            guard let folder,let data=try? Data(contentsOf:folder.appendingPathComponent("embedded.mobileprovision")) else {return "unknown"}
+            return data.range(of:Data("packet-tunnel-provider".utf8)) == nil ? "no":"yes"
+        }
+        let folder=installedRoute.flatMap {id in
+            (try? FileManager.default.contentsOfDirectory(at:Bundle.main.builtInPlugInsURL ?? Bundle.main.bundleURL,includingPropertiesForKeys:nil))?
+                .first {Bundle(url:$0)?.bundleIdentifier == id}
+        }
+        return " route=\(installedRoute ?? "removed") app=\(Bundle.main.bundleIdentifier ?? "") appAllows=\(allows(Bundle.main.bundleURL)) routeAllows=\(allows(folder))"
+    }()
     private var session:NETunnelProviderSession?
     private(set) var shared=false
     /// Another VPN was up when ours started, so iOS has disconnected it.
@@ -91,6 +112,9 @@ import Foundation
             }
             if let current {manager=current}
             else {
+                // Only this app's own profiles are listed. One that names an
+                // extension from before signing can never start again.
+                for old in try await NETunnelProviderManager.loadAllFromPreferences() {try? await old.removeFromPreferences()}
                 manager=NETunnelProviderManager()
                 let config=NETunnelProviderProtocol()
                 config.providerBundleIdentifier=Self.providerID
@@ -148,7 +172,10 @@ import Foundation
             if ContinuousClock.now-began >= .milliseconds(1350), Self.idle(connection) {break}
         }
         try Task.checkCancellation()
-        throw FlightFault.vpnStart.traced(await Self.reason(connection))
+        let reason=await Self.reason(connection)
+        // 12 to 14: iOS can't run the extension, as after signing without it.
+        let refused=[12,13,14].contains {reason == "NEVPNConnectionErrorDomain \($0)"}
+        throw (refused ? FlightFault.vpnMissing : .vpnStart).traced(reason+Self.signing)
     }
     /// Apple's error domain and number, never its text.
     nonisolated private static func describe(_ error:Error)->String {
