@@ -30,7 +30,7 @@ public class Hands extends AccessibilityService {
 
  static final class Item {int id;AccessibilityNodeInfo node;Rect box;String label,kind;boolean secret;}
  static final class Look {
-  final List<Item> items=new ArrayList<>();String app="",pkg="";Bitmap shot;int w,h;String words="";boolean hidden;
+  final List<Item> items=new ArrayList<>();String app="",pkg="";Bitmap shot;int w,h;boolean hidden,own;
   Item item(int id){return id>0&&id<=items.size()?items.get(id-1):null;}
   /** The same page? Texts that tick, such as a clock, don't count for much. */
   boolean same(Look o){
@@ -61,6 +61,8 @@ public class Hands extends AccessibilityService {
    }
   }catch(RuntimeException ignored){}
   if(roots.isEmpty()){AccessibilityNodeInfo r=getRootInActiveWindow();if(r!=null){roots.add(r);l.pkg=String.valueOf(r.getPackageName());}}
+  // Its own page has nothing to work on.
+  if(l.pkg.equals(getPackageName())){l.app="Ibra Dive";l.own=true;return l;}
   int[] left={2500};
   for(AccessibilityNodeInfo r:roots)walk(r,l,left,null);
   try{l.app=String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(l.pkg,0)));}catch(Exception e){l.app=l.pkg;}
@@ -146,10 +148,10 @@ public class Hands extends AccessibilityService {
   h.close();
  }
  /** Waits until the page rests, so the next look shows the result. */
- void settle(long since,int least,int most){
+ void settle(long since,int least,int most,int slow){
   while(!Thread.currentThread().isInterrupted()){
    long now=SystemClock.uptimeMillis(),spent=now-since;
-   if(spent>=most||spent>=least&&now-changedAt>=220&&(changedAt>=since||spent>=least+350))return;
+   if(spent>=most||spent>=least&&now-changedAt>=220&&(changedAt>=since||spent>=least+slow))return;
    SystemClock.sleep(25);
   }
  }

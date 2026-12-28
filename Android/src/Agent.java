@@ -115,7 +115,7 @@ final class Agent {
   try{
    for(int turn=0;turn<50&&!over();turn++){
     owner.stage(Stage.THINKING,null);
-    if(turn==0)h.settle(SystemClock.uptimeMillis()-400,300,900);
+    if(turn==0)h.settle(SystemClock.uptimeMillis()-400,300,900,350);
     JSONArray messages=new JSONArray().put(message("system",manual()));
     for(JSONObject m:history)messages.put(m);
     messages.put(picture(h));
@@ -158,7 +158,7 @@ final class Agent {
     trim();
     if(end){finished=true;return;}
     if(over())return;
-    if(actedAt>0)h.settle(actedAt,jumped?450:200,jumped?2600:1500);
+    if(actedAt>0)h.settle(actedAt,jumped?500:200,jumped?4000:1600,jumped?2000:350);
    }
    if(!over()){fail(Store.t("هذا أخذ خطوات هواية فوقفت.","That took too many steps, so I stopped."));finished=true;}
   }catch(JSONException e){fail(Store.t("صار خطأ بقراءة الرد.","The answer couldn’t be read."));finished=true;}
@@ -186,10 +186,11 @@ final class Agent {
   }
   s.sx=s.w/(double)l.w;s.sy=s.h/(double)l.h;
   boolean still=shown!=null&&actedAt>0&&shown.look.same(l);shown=s;
-  String words="The screen now, in the app "+l.app+(s.pixels&&jpeg!=null?", "+s.w+" by "+s.h+" pixels":", 0 to 1000 across and down")
+  String words=l.own?"Ibra Dive's own page is in front, and there is nothing to do on it. Open the app, page or website you need.":("The screen now, in the app "+l.app+(s.pixels&&jpeg!=null?", "+s.w+" by "+s.h+" pixels":", 0 to 1000 across and down")
    +(still?". Nothing on it changed since your last step, so it may still be loading or the step did nothing":"")
    +(l.hidden?". This app hides its picture for safety, so there are only the names":jpeg==null?". No picture is available, only the names":"")
-   +".\nIts controls:\n"+Hands.describe(l,s.sx,s.sy)+(l.items.isEmpty()?"(none are named)":"");
+   +".\nIts controls:\n"+Hands.describe(l,s.sx,s.sy)+(l.items.isEmpty()?"(none are named)":""));
+  if(l.own)jpeg=null;
   JSONArray parts=new JSONArray().put(new JSONObject().put("type","text").put("text",words));
   if(jpeg!=null)parts.put(new JSONObject().put("type","image_url").put("image_url",new JSONObject().put("url","data:image/jpeg;base64,"+Base64.encodeToString(jpeg,Base64.NO_WRAP))));
   return message("user",parts);

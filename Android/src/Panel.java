@@ -9,7 +9,7 @@ import android.widget.*;
 final class Panel {
  private final Hands h;private final WindowManager wm;private View shown;private Mark mark;private TextView words;private String made="";private WindowManager.LayoutParams at;
  Panel(Hands h){this.h=h;Store.open(h);wm=(WindowManager)h.getSystemService(Hands.WINDOW_SERVICE);}
- void close(){if(shown!=null)try{wm.removeView(shown);}catch(RuntimeException ignored){}shown=null;made="";}
+ void close(){if(shown!=null)try{wm.removeView(shown);}catch(RuntimeException ignored){}shown=null;mark=null;words=null;made="";}
  void level(float v){if(mark!=null)mark.level(v);}
  /** Lets a gesture reach what is under it. */
  void through(boolean on){
@@ -26,9 +26,9 @@ final class Panel {
  void refresh(){
   Call c=Call.now;
   String want=c!=null?(c.question!=null?"ask":"call"):Store.on("bubble",false)&&!Main.kind(h).equals("tv")?"bubble":"";
-  if(Main.front&&!want.equals("ask"))want="";
+  if(Main.front)want="";
   if(!want.equals(made)||want.equals("ask")&&words!=null&&!words.getText().toString().equals(c.question)){close();made=want;if(!want.isEmpty())build(want,c);}
-  if(c==null||words==null||want.equals("ask"))return;
+  if(c==null||words==null||mark==null)return;
   words.setText(line(c));mark.mood(c.stage==Agent.Stage.THINKING||c.stage==Agent.Stage.ACTING?2:1);
  }
  static String line(Call c){

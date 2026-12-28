@@ -33,7 +33,7 @@ public class Main extends Activity {
  static boolean prepared(Context c){return controls()&&(allowed(c,"RECORD_AUDIO")||Store.on("nomic",false));}
 
  protected void onCreate(Bundle b){
-  super.onCreate(b);Store.open(this);
+  super.onCreate(b);Store.open(this);if(Build2.TEST)Store.put("lang","ar");
   Ui.big=kind(this).equals("car")?1.18f:kind(this).equals("tv")?1.1f:1;
   getWindow().setStatusBarColor(Ui.GROUND);getWindow().setNavigationBarColor(Ui.GROUND);
   if(b!=null){page=b.getString("page","home");}
@@ -52,8 +52,8 @@ public class Main extends Activity {
    // Only in builds for tests, never in a release.
    Store.put("brain","custom");Store.put("custom.base",i.getStringExtra("base"));Store.put("model.custom","test-model");Store.put("setup",true);Store.put("speak",false);
    final String say=i.getStringExtra("say");
-   if(Call.now==null)Call.start(this,0,null);
-   main.postDelayed(()->{if(Call.now!=null)Call.now.typed(say);},1800);go("home");
+   if(Call.now==null)startActivity(new Intent(this,Start.class));
+   main.postDelayed(()->{if(Call.now!=null)Call.now.typed(say);},i.getIntExtra("wait",1800));go("home");
   }
  }
  protected void onResume(){super.onResume();shown=this;front=true;Call.watchers.add(watch);drawn="";sync();panel();}
@@ -78,7 +78,7 @@ public class Main extends Activity {
    LinearLayout all=Ui.column(this);root.addView(all,-1,-1);
    if(!page.equals("setup")){
     LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(12),dp(8),dp(12),0);
-    TextView back=Ui.bold(Ui.text(this,Store.arabic()?"›":"‹",30,Ui.INK));back.setGravity(Gravity.CENTER);back.setBackground(Ui.touch(this,0,24));back.setFocusable(true);back.setClickable(true);back.setContentDescription(t("رجوع","Back"));back.setOnClickListener(v->onBackPressed());
+    TextView back=Ui.bold(Ui.text(this,Store.arabic()?"›":"‹",30,Ui.INK));back.setGravity(Gravity.CENTER);back.setBackground(Ui.touch(this,0,24));Ui.plain(back);back.setFocusable(true);back.setClickable(true);back.setContentDescription(t("رجوع","Back"));back.setOnClickListener(v->onBackPressed());
     bar.addView(back,dp(48),dp(48));all.addView(bar);
    }
    scroll=new ScrollView(this);body=Ui.column(this);body.setPadding(dp(20),dp(4),dp(20),dp(40));
@@ -114,7 +114,7 @@ public class Main extends Activity {
    LinearLayout r=new LinearLayout(this);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMarginStart(dp(10));
    r.addView(Ui.button(this,t("سماح","Allow"),0,()->c.allow(true)),new LinearLayout.LayoutParams(0,-2,1));r.addView(Ui.button(this,t("عدم السماح","Don’t allow"),1,()->c.allow(false)),p);q.addView(r);Ui.gap(side,12);
   }else if(live){
-   ScrollView s=new ScrollView(this);talk=Ui.text(this,"",16,Ui.DETAIL);s.addView(talk);side.addView(s,new LinearLayout.LayoutParams(-1,wide?0:dp(150),wide?1:0));Ui.gap(side,10);scroll=s;
+   ScrollView s=new ScrollView(this);Ui.plain(s);talk=Ui.text(this,"",16,Ui.DETAIL);s.addView(talk);side.addView(s,new LinearLayout.LayoutParams(-1,wide?0:dp(150),wide?1:0));Ui.gap(side,10);scroll=s;
   }else{
    LinearLayout g=Ui.group(side,t("جرّب تكول","Try saying"));
    String[][] all3=k.equals("car")?new String[][]{{"وديني إلى الكرادة","Take me to the airport"},{"شغل يوتيوب ودور على كاظم الساهر","Play Fairuz on YouTube"},{"عل الصوت","Volume up"}}:
@@ -125,7 +125,7 @@ public class Main extends Activity {
   }
   if(live){
    input=new EditText(this);input.setHint(t("أو اكتب طلبك هنا","Or type your request"));input.setHintTextColor(Ui.DETAIL);input.setTextColor(Ui.INK);input.setTextSize(17*Ui.big);input.setSingleLine();input.setImeOptions(EditorInfo.IME_ACTION_SEND|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-   input.setBackground(Ui.touch(this,Ui.SURFACE,26));input.setPadding(dp(20),dp(12),dp(20),dp(12));input.setMinHeight(dp(52*Ui.big));input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+   Ui.plain(input);input.setBackground(Ui.touch(this,Ui.SURFACE,26));input.setPadding(dp(20),dp(12),dp(20),dp(12));input.setMinHeight(dp(52*Ui.big));input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
    input.setOnEditorActionListener((v,a,e)->{Call n=Call.now;if(n!=null)n.typed(input.getText().toString());input.setText("");return true;});side.addView(input,-1,-2);Ui.gap(side,12);
   }
   TextView b=Ui.button(this,live?t("إيقاف","Stop"):t("ابدأ","Start"),live?1:0,this::toggle);side.addView(b,-1,-2);if(k.equals("tv"))b.requestFocus();
@@ -232,7 +232,7 @@ public class Main extends Activity {
   if(!Brain.key().isEmpty()){g=Ui.group(body,null);Ui.row(g,t("مسح المفتاح من الجهاز","Remove the key from this device"),null,null,()->{Store.secret(p.id,"");draw();});}
  }
  private EditText field(LinearLayout g,String hint,String value,boolean secret){
-  EditText e=new EditText(this);e.setHint(hint);e.setText(value);e.setHintTextColor(Ui.DETAIL);e.setTextColor(Ui.INK);e.setTextSize(16*Ui.big);e.setSingleLine();
+  EditText e=new EditText(this);Ui.plain(e);e.setHint(hint);e.setText(value);e.setHintTextColor(Ui.DETAIL);e.setTextColor(Ui.INK);e.setTextSize(16*Ui.big);e.setSingleLine();
   e.setInputType(secret?InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD:InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
   e.setBackground(Ui.touch(this,Ui.SOFT,14));e.setPadding(dp(16),dp(13),dp(16),dp(13));e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);Ui.gap(g,8);g.addView(e,-1,-2);return e;
  }

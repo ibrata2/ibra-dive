@@ -27,9 +27,11 @@ final class Ui {
  static TextView button(Context c,String s,int tone,Runnable go){
   TextView v=bold(text(c,s,17,tone==2?DETAIL:INK));v.setGravity(Gravity.CENTER);v.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
   v.setMinHeight(dp(c,(tone==2?46:58)*big));v.setPadding(dp(c,20),dp(c,10),dp(c,20),dp(c,10));
-  v.setBackground(touch(c,tone==0?RED:tone==1?SOFT:0,29*big));v.setFocusable(true);v.setClickable(true);v.setOnClickListener(x->go.run());
+  v.setBackground(touch(c,tone==0?RED:tone==1?SOFT:0,29*big));plain(v);v.setFocusable(true);v.setClickable(true);v.setOnClickListener(x->go.run());
   return v;
  }
+ /** Android 8 lays a grey sheet over whatever has the focus. The ring says it better. */
+ static void plain(View v){if(android.os.Build.VERSION.SDK_INT>=26)v.setDefaultFocusHighlightEnabled(false);}
  static LinearLayout column(Context c){LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.VERTICAL);return l;}
  static void gap(LinearLayout l,float v){l.addView(new View(l.getContext()),new LinearLayout.LayoutParams(1,dp(l.getContext(),v)));}
  /** A group of rows on one sheet. */
@@ -45,7 +47,7 @@ final class Ui {
   LinearLayout t=column(c);t.addView(text(c,title,17,INK));if(note!=null)t.addView(text(c,note,14,DETAIL));
   r.addView(t,new LinearLayout.LayoutParams(0,-2,1));
   if(value!=null){TextView v=text(c,value,15,DETAIL);v.setPaddingRelative(dp(c,12),0,0,0);v.setMaxWidth(dp(c,170));r.addView(v);v.setTag("value");}
-  if(go!=null){r.setBackground(touch(c,0,20));r.setFocusable(true);r.setClickable(true);r.setOnClickListener(x->go.run());}
+  if(go!=null){plain(r);r.setBackground(touch(c,0,20));r.setFocusable(true);r.setClickable(true);r.setOnClickListener(x->go.run());}
   g.addView(r,-1,-2);return r;
  }
  static void toggle(LinearLayout g,String title,String note,String key,boolean usual,Runnable then){
@@ -53,7 +55,7 @@ final class Ui {
   Switch s=new Switch(c);s.setChecked(Store.on(key,usual));s.setClickable(false);s.setFocusable(false);
   s.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{INK,DETAIL}));
   s.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{RED,0xff55555f}));
-  r.addView(s);r.setBackground(touch(c,0,20));r.setFocusable(true);r.setClickable(true);
+  r.addView(s);plain(r);r.setBackground(touch(c,0,20));r.setFocusable(true);r.setClickable(true);
   r.setOnClickListener(x->{boolean v=!s.isChecked();s.setChecked(v);Store.put(key,v);if(then!=null)then.run();});
  }
 }

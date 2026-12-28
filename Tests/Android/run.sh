@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drives a real call on an emulator. $1: Phone, TV or Car.
 set -uo pipefail
-name=$1; out=shots/$name; mkdir -p "$out"; pkg=io.github.ibrata2.ibradive
+name=$1; out=shots/$name; mkdir -p "$out"; rm -f "$out"/*; pkg=io.github.ibrata2.ibradive
 case $name in TV) pkg=$pkg.tv;; Car) pkg=$pkg.car;; esac
 python3 Tests/Android/brain.py "$out" & brain=$!
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
@@ -11,7 +11,9 @@ adb shell am start -W -n $pkg/io.github.ibrata2.dive.Main; sleep 4; shot 1-setup
 adb shell settings put secure enabled_accessibility_services $pkg/io.github.ibrata2.dive.Hands; adb shell settings put secure accessibility_enabled 1
 adb shell pm grant $pkg android.permission.RECORD_AUDIO; adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS 2>/dev/null
 sleep 3; adb logcat -c
-adb shell "am start -W -n $pkg/io.github.ibrata2.dive.Main --es base http://10.0.2.2:8099/v1 --es say 'سوي هذا الشي من الجهاز'"
+adb shell "am start -W -n $pkg/io.github.ibrata2.dive.Main --es base http://10.0.2.2:8099/v1 --es say 'سوي هذا الشي من الجهاز' --ei wait $([[ $name == Car ]] && echo 9000 || echo 1800)"
+# Android 5 to 10 ask before the screen is shared.
+[[ $name == Car ]] && { sleep 3; shot 2-share; adb shell input keyevent 61; adb shell input keyevent 61; adb shell input keyevent 61; adb shell input keyevent 66; }
 sleep 1; shot 2-call
 for i in $(seq 1 60); do sleep 1; grep -q 'turn 6' "$out/brain.log" && break; done
 sleep 3; shot 3-ask
