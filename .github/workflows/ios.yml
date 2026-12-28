@@ -5,7 +5,7 @@ on:
     paths: ['iOS/**', 'Tools/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
   ipa:
@@ -49,5 +49,8 @@ jobs:
           ls -la Payload/*.app Payload/*.app/PlugIns; du -h out/*.ipa
           lipo -info Payload/*.app/MobileDive
           plutil -p Payload/*.app/Info.plist | grep -E 'Bundle(Identifier|Version|Short)|MinimumOS'
-      - uses: actions/upload-artifact@v4
-        with: { name: iphone, path: '${{ runner.temp }}/out/*.ipa', retention-days: 5 }
+      - name: Keep it on a draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view dev-builds >/dev/null 2>&1 || gh release create dev-builds --draft --title "Test builds" --notes "Not a release." || true
+          gh release upload dev-builds "$RUNNER_TEMP/out/Ibra-Dive-iPhone.ipa" --clobber

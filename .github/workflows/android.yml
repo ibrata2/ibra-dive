@@ -1,0 +1,42 @@
+name: Android
+on:
+  push:
+    branches: [v2]
+    paths: ['Android/**', 'Tests/Android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'android-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Phone, api: 34, target: google_apis, profile: pixel_6 }
+          - { name: Car, api: 27, target: default, profile: Nexus 10 }
+          - { name: TV, api: 33, target: android-tv, profile: tv_1080p, arch: x86 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' >/dev/null
+          TEST=1 bash Android/build.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch || 'x86_64' }}
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash Tests/Android/run.sh ${{ matrix.name }}
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view dev-builds >/dev/null 2>&1 || gh release create dev-builds --draft --title "Test builds" --notes "Not a release." || true
+          tar czf "test-${{ matrix.name }}.tgz" shots; gh release upload dev-builds "test-${{ matrix.name }}.tgz" --clobber

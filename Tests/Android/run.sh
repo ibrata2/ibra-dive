@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Drives a real call on an emulator. $1: Phone, TV or Car.
+set -uo pipefail
+name=$1; out=shots/$name; mkdir -p "$out"; pkg=io.github.ibrata2.ibradive
+case $name in TV) pkg=$pkg.tv;; Car) pkg=$pkg.car;; esac
+python3 Tests/Android/brain.py "$out" & brain=$!
+shot() { adb exec-out screencap -p > "$out/$1.png"; }
+[[ $name == Car ]] && { adb shell wm size 1024x600; adb shell wm density 160; sleep 3; }
+adb install -r build/android/out/Ibra-Dive-Android-$name.apk || exit 1
+adb shell am start -W -n $pkg/io.github.ibrata2.dive.Main; sleep 4; shot 1-setup
+adb shell settings put secure enabled_accessibility_services $pkg/io.github.ibrata2.dive.Hands; adb shell settings put secure accessibility_enabled 1
+adb shell pm grant $pkg android.permission.RECORD_AUDIO; adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS 2>/dev/null
+sleep 3; adb logcat -c
+adb shell "am start -W -n $pkg/io.github.ibrata2.dive.Main --es base http://10.0.2.2:8099/v1 --es say 'سوي هذا الشي من الجهاز'"
+sleep 1; shot 2-call
+for i in $(seq 1 60); do sleep 1; grep -q 'turn 6' "$out/brain.log" && break; done
+sleep 3; shot 3-ask
+read -r w h < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' '); d=$(adb shell wm density | tail -1 | grep -oE '[0-9]+')
+if [[ $name == TV ]]; then adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1; adb shell input keyevent KEYCODE_DPAD_CENTER
+else adb shell input tap $((w/2 + 90*d/160)) $((h - (28+16+29)*d/160 - ${NAV:-0})); fi
+for i in $(seq 1 25); do sleep 1; grep -q 'turn 8' "$out/brain.log" && break; done
+sleep 2; shot 4-done
+adb shell am start -W -n $pkg/io.github.ibrata2.dive.Main; sleep 2; shot 5-home
+if [[ $name != TV ]]; then adb shell input keyevent 4; fi
+adb logcat -d -s AndroidRuntime:E ActivityManager:W > "$out/crash.log"; adb logcat -d | grep -iE "ibradive|dive\." | tail -80 > "$out/log.txt"
+kill $brain; cat "$out/brain.log"; echo "== crashes"; grep -A12 FATAL "$out/crash.log"
+grep -q 'turn 8' "$out/brain.log" && ! grep -q 'paired=False' "$out/brain.log" && ! grep -q "FATAL" "$out/crash.log"

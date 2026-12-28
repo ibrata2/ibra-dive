@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <string name="access">يخلي Ibra Dive يشوف الشاشة ويضغط ويكتب بدالك لما تطلب منه بصوتك. يشتغل فقط من تبدأ المكالمة لحد ما توقفها.\n\nLets Ibra Dive see the screen, tap and type for you when you ask by voice, only during a call.</string>
+ <color name="ground">#000000</color>
+ <style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/ground</item><item name="android:colorAccent">#e31414</item><item name="android:colorControlNormal">#a3a3ad</item></style>
+ <style name="Clear" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowIsTranslucent">true</item><item name="android:windowBackground">@android:color/transparent</item><item name="android:windowAnimationStyle">@null</item></style>
+</resources>

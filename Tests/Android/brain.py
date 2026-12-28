@@ -1,0 +1,34 @@
+"""A stand-in for the model: reads the list of controls like a real one and answers with steps."""
+import base64, json, re, sys, os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+out = sys.argv[1]; os.makedirs(out, exist_ok=True); turn = 0; log = open(out + '/brain.log', 'w', buffering=1)
+def step(name, **a): return {'id': f'c{turn}{name}', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(a)}}
+class Brain(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_POST(self):
+        global turn
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length']))); turn += 1
+        parts = body['messages'][-1]['content']; text = parts[0]['text']; image = len(parts) > 1
+        if image: open(f'{out}/seen{turn}.jpg', 'wb').write(base64.b64decode(parts[1]['image_url']['url'].split(',')[1]))
+        items = re.findall(r'\[(\d+)\] (\w+) "(.*)" at (\d+),(\d+)', text)
+        results = [m['content'] for m in body['messages'] if m['role'] == 'tool']
+        # Every step the model asked for must have exactly one answer.
+        asked = [c['id'] for m in body['messages'] for c in (m.get('tool_calls') or [])]
+        answered = [m['tool_call_id'] for m in body['messages'] if m['role'] == 'tool']
+        print(f'--- turn {turn} image={image} controls={len(items)} paired={asked == answered} last={results[-1:]}\n{text[:1500]}', file=log)
+        def find(*words): return next((int(i[0]) for w in words for i in items if w.lower() in i[2].lower() and i[1] != 'text'), None)
+        if turn == 1: calls = [step('open_settings', page='main')]
+        elif turn == 2:
+            hit = find('Display', 'Sound', 'Network', 'Device Preferences', 'Connected')
+            calls = [step('tap', target='a page of Settings', id=hit)] if hit else [step('scroll', direction='down', amount='half')]
+        elif turn == 3: calls = [step('scroll', direction='down', amount='half'), step('press', button='back')]
+        elif turn == 4:
+            hit = find('Search settings', 'Search')
+            calls = [step('tap', target='search', id=hit), step('wait', seconds=1.5)] if hit else [step('wait', seconds=1)]
+        elif turn == 5: calls = [step('type_text', text='مرحبا wifi')]
+        elif turn == 6: calls = [step('confirm', question='تريد أحذف هذا الملف نهائياً؟')]
+        elif turn == 7: calls = [step('press', button='home')]
+        else: calls = [step('reply', text='كملت كل الخطوات')]
+        reply = json.dumps({'choices': [{'message': {'role': 'assistant', 'content': None, 'tool_calls': calls}}]}).encode()
+        self.send_response(200); self.send_header('Content-Length', str(len(reply))); self.end_headers(); self.wfile.write(reply)
+HTTPServer(('0.0.0.0', 8099), Brain).serve_forever()
