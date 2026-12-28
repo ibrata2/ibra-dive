@@ -173,6 +173,14 @@ Mobile Dive couldn’t confirm that Mobile Dive Local is off.
 1. In Settings → General → VPN & Device Management → VPN, turn off Mobile Dive Local.
 2. Come back and try again.
 
+### MD-24
+
+**Turn on LocalDevVPN first.** The certificate this copy was signed with has no Network Extensions, so iOS refuses the app's own local VPN.
+
+1. Get [LocalDevVPN](https://apps.apple.com/app/id6755608044) from the App Store and open it.
+2. Tap **Connect** and allow the VPN.
+3. Come back to Ibra Dive and tap **Try again**.
+
 ## Opening controls
 
 ### MD-30

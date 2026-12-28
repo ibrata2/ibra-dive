@@ -8,10 +8,10 @@ struct FlightTitle: View {
     var words = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.largeTitle.weight(.semibold)).tracking(-0.9).lineSpacing(-2)
+            Text(LocalizedStringKey(title)).font(.largeTitle.weight(.semibold)).tracking(-0.9).lineSpacing(-2)
                 .accessibilityAddTraits(.isHeader)
             if !words.isEmpty {
-                Text(words).font(.body).foregroundStyle(FlightPalette.detail).lineSpacing(3)
+                Text(LocalizedStringKey(words)).font(.body).foregroundStyle(FlightPalette.detail).lineSpacing(3)
             }
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -25,10 +25,10 @@ struct FlightSteps: View {
     /// The one being done, when that is known. Those before it are done.
     var now: Int?
 
-    static func plain(_ step: String) -> String { step.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: " ›", with: ",") }
+    static func plain(_ step: String) -> String { NSLocalizedString(step, comment: "").replacingOccurrences(of: "**", with: "").replacingOccurrences(of: " ›", with: ",") }
     static func styled(_ step: String) -> AttributedString {
         var words = AttributedString()
-        for (index, part) in step.components(separatedBy: "**").enumerated() {
+        for (index, part) in NSLocalizedString(step, comment: "").components(separatedBy: "**").enumerated() {
             var piece = AttributedString(part)
             if index % 2 == 1 { piece.inlinePresentationIntent = .stronglyEmphasized }
             words += piece

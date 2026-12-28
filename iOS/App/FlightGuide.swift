@@ -177,20 +177,20 @@ struct FlightGuide: View {
             ProgressView(value: value).progressViewStyle(SetupTrack())
                 .accessibilityLabel("Setup progress").accessibilityIdentifier("flight.preparation.progress")
                 .animation(reduced ? nil : .easeOut(duration: 0.23), value: value)
-            Text(model.supportStep.words).font(.subheadline).foregroundStyle(FlightPalette.detail)
+            Text(LocalizedStringKey(model.supportStep.words)).font(.subheadline).foregroundStyle(FlightPalette.detail)
                 .contentTransition(.opacity)
         }
     }
     private func waiting(_ page: Page) -> some View {
         HStack(spacing: 10) {
             ProgressView().tint(FlightPalette.detail)
-            Text(device.listed ? "Waiting for your approval" : page.note.isEmpty ? "One moment" : page.note)
+            Text(LocalizedStringKey(device.listed ? "Waiting for your approval" : page.note.isEmpty ? "One moment" : page.note))
         }
         .font(.subheadline).foregroundStyle(FlightPalette.detail).padding(.bottom, 8).accessibilityElement(children: .combine)
     }
     @ViewBuilder private func footer(_ note: String) -> some View {
         if !note.isEmpty && !busy {
-            Text(note).font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(2)
+            Text(LocalizedStringKey(note)).font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(2)
                 .multilineTextAlignment(type.isAccessibilitySize ? .leading : .center)
                 .padding(.horizontal, type.isAccessibilitySize ? 0 : 12).padding(.top, 4).fixedSize(horizontal: false, vertical: true)
         }

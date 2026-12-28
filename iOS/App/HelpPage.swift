@@ -54,7 +54,7 @@ struct TopicPage: View {
                     ForEach(topic.ways, id: \.icon) { FlightRow(title: $0.title, note: $0.note, icon: $0.icon) }
                 }
             }
-            if !topic.note.isEmpty { Text(topic.note).foregroundStyle(FlightPalette.detail).lineSpacing(3) }
+            if !topic.note.isEmpty { Text(LocalizedStringKey(topic.note)).foregroundStyle(FlightPalette.detail).lineSpacing(3) }
         }
     }
 }
@@ -106,7 +106,7 @@ struct StartWayPage: View {
             Image(systemName: way.icon).font(.system(size: 34, weight: .regular)).frame(height: 44).accessibilityHidden(true)
             FlightTitle(title: way.title)
             FlightSteps(steps: way.steps)
-            Text(way.note).foregroundStyle(FlightPalette.detail).lineSpacing(3)
+            Text(LocalizedStringKey(way.note)).foregroundStyle(FlightPalette.detail).lineSpacing(3)
         }
     }
 }
