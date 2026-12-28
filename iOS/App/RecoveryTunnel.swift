@@ -28,7 +28,18 @@ import Foundation
             (try? FileManager.default.contentsOfDirectory(at:Bundle.main.builtInPlugInsURL ?? Bundle.main.bundleURL,includingPropertiesForKeys:nil))?
                 .first {Bundle(url:$0)?.bundleIdentifier == id}
         }
-        return " route=\(installedRoute ?? "removed") app=\(Bundle.main.bundleIdentifier ?? "") appAllows=\(allows(Bundle.main.bundleURL)) routeAllows=\(allows(folder))"
+        // The signature in the extension itself says what iOS will let it do.
+        let need=Data(["packet","tunnel","provider"].joined(separator:"-").utf8)
+        let signed=folder.flatMap {Bundle(url:$0)?.executableURL}.flatMap {try? Data(contentsOf:$0)}.map {$0.range(of:need) == nil ? "no":"yes"} ?? "unknown"
+        // Whether the profile covers any name or only the app's own.
+        var covers="unknown"
+        if let data=try? Data(contentsOf:Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision")),
+           let key=data.range(of:Data("<key>application-identifier</key>".utf8)),
+           let from=data.range(of:Data("<string>".utf8),in:key.upperBound..<data.endIndex),
+           let to=data.range(of:Data("</string>".utf8),in:from.upperBound..<data.endIndex) {
+            covers=String(decoding:data[from.upperBound..<to.lowerBound],as:UTF8.self).split(separator:".",maxSplits:1).last.map(String.init) ?? "unknown"
+        }
+        return " signed=\(signed) covers=\(covers) route=\(installedRoute ?? "removed") app=\(Bundle.main.bundleIdentifier ?? "") appAllows=\(allows(Bundle.main.bundleURL)) routeAllows=\(allows(folder))"
     }()
     private var session:NETunnelProviderSession?
     private(set) var shared=false

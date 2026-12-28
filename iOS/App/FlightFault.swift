@@ -71,11 +71,11 @@ extension FlightFault {
         steps: ["Tap **Try again**, then **Allow**, and enter your passcode.",
                 "On a work or school iPhone, an administrator may block VPNs."])
     /// The certificate this copy was signed with has no Network Extensions.
-    static let vpnMissing = Self(code: 24, title: "Turn on LocalDevVPN first",
-        message: "The certificate this copy was signed with doesn’t include VPN, so Ibra Dive needs a free helper app for the local connection.",
-        steps: ["Get **LocalDevVPN** from the App Store and open it.",
-                "Tap **Connect** and allow the VPN.",
-                "Come back here and tap **Try again**."])
+    static let vpnMissing = Self(code: 24, title: "Sign Ibra Dive again",
+        message: "iOS can’t run the VPN inside this copy, because signing removed it or left out its permission.",
+        steps: ["In your signing app, turn off **Remove PlugIns**.",
+                "Use a certificate that includes **Network Extensions**.",
+                "Install it again. The code below shows what is missing."])
     static let vpnStart = Self(code: 21, title: "The local VPN didn’t start",
         message: "Another VPN or a VPN rule may be holding the connection.",
         steps: ["Open **Settings › General › VPN & Device Management** and disconnect other VPNs.",

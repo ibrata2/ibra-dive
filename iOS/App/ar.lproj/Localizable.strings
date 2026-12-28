@@ -267,11 +267,11 @@
 "Ibra Dive Local only connects this iPhone to itself. iOS needs your OK to add it." = "‏Ibra Dive Local يوصل هذا الآيفون بنفسه بس. iOS يحتاج موافقتك حتى يضيفه.";
 "Tap **Try again**, then **Allow**, and enter your passcode." = "اضغط **جرّب مرة ثانية**، بعدها **سماح**، واكتب رمزك.";
 "On a work or school iPhone, an administrator may block VPNs." = "بآيفون الشغل أو المدرسة ممكن المسؤول مانع الـVPN.";
-"Turn on LocalDevVPN first" = "شغّل LocalDevVPN أول";
-"The certificate this copy was signed with doesn’t include VPN, so Ibra Dive needs a free helper app for the local connection." = "الشهادة اللي وقّعت بيها النسخة ما بيها صلاحية VPN، فيحتاج Ibra Dive تطبيق مساعد مجاني للاتصال المحلي.";
-"Get **LocalDevVPN** from the App Store and open it." = "حمّل **LocalDevVPN** من App Store وافتحه.";
-"Tap **Connect** and allow the VPN." = "اضغط **Connect** واسمح بالـVPN.";
-"Come back here and tap **Try again**." = "ارجع هنا واضغط **جرّب مرة ثانية**.";
+"Sign Ibra Dive again" = "وقّع Ibra Dive من جديد";
+"iOS can’t run the VPN inside this copy, because signing removed it or left out its permission." = "iOS ما يكدر يشغّل الـVPN اللي داخل هاي النسخة، لأن التوقيع حذفه أو ما انطاه الصلاحية.";
+"In your signing app, turn off **Remove PlugIns**." = "ببرنامج التوقيع طفي **إزالة PlugIns**.";
+"Use a certificate that includes **Network Extensions**." = "استخدم شهادة بيها **Network Extensions**.";
+"Install it again. The code below shows what is missing." = "نصّبه من جديد. الرمز جوه يبين شنو الناقص.";
 "The local VPN didn’t start" = "الـVPN المحلي ما اشتغل";
 "Another VPN or a VPN rule may be holding the connection." = "ممكن VPN ثاني ماسك الاتصال.";
 "Open **Settings › General › VPN & Device Management** and disconnect other VPNs." = "افتح **الإعدادات › عام › VPN وإدارة الجهاز** وافصل باقي الـVPN.";

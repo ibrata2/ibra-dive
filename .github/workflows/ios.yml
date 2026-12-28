@@ -45,6 +45,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"; mkdir -p Payload out
           cp -R dive.xcarchive/Products/Applications/*.app Payload/
+          # Signing services copy what an extension asks for from its own signature.
+          # A build without signing carries none, so the VPN extension gets one that only states its need.
+          /usr/libexec/PlistBuddy -c 'Add :com.apple.developer.networking.networkextension array' -c 'Add :com.apple.developer.networking.networkextension:0 string packet-tunnel-provider' need.plist
+          codesign --force --sign - --generate-entitlement-der --entitlements need.plist Payload/*.app/PlugIns/MobileDiveRoute.appex
+          codesign -d --entitlements - --xml Payload/*.app/PlugIns/MobileDiveRoute.appex | grep -q packet-tunnel-provider
           zip -qry out/Ibra-Dive-iPhone.ipa Payload
           ls -la Payload/*.app Payload/*.app/PlugIns; du -h out/*.ipa
           lipo -info Payload/*.app/MobileDive
