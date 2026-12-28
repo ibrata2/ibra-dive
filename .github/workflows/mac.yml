@@ -1,0 +1,27 @@
+name: Mac
+on:
+  push:
+    branches: [v2]
+    paths: ['Mac/**', 'Tests/Mac/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: mac, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: TEST=1 bash Mac/build.sh
+      - name: One real request
+        run: |
+          mkdir -p shots; python3 Tests/Mac/brain.py shots & sleep 1
+          defaults write io.github.ibrata2.ibradive.mac lang ar
+          app="build/mac/Ibra Dive.app/Contents/MacOS/IbraDive"
+          for p in setup home settings ai about; do DIVE_PAGE=$p "$app" & sleep 5; screencapture -x shots/page-$p.png || true; kill %2 2>/dev/null || pkill IbraDive; sleep 1; done
+          (sleep 14; screencapture -x shots/call.png; sleep 6; screencapture -x shots/later.png) &
+          DIVE_TEST=http://127.0.0.1:8099/v1 "$app" || echo "ended with $?"
+          cat shots/brain.log
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: tar czf test-Mac.tgz shots; gh release upload dev-builds test-Mac.tgz --clobber
