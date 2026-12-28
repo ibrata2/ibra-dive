@@ -117,7 +117,46 @@ public class Main extends Activity {
   input.setOnEditorActionListener((v,i,e)->{run(input.getText().toString());return true;});
   button("تنفيذ",v->run(input.getText().toString()));
   for(String s:new String[]{"يوتيوب","الخرائط","الإعدادات","واي فاي","المتصفح"})button(s,v->run(s));
+  button("البحث عن تحديث • "+VERSION,v->checkUpdate());
+  button("فتح آخر إصدار على GitHub",v->{
+   if(!unlocked())return;
+   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(LATEST)));}
+   catch(RuntimeException ex){status.setText(LATEST);}
+  });
   voice.requestFocus();
+ }
+ static final String VERSION="1.1.0";
+ static final String LATEST="https://github.com/ibrata2/ibra-dive/releases/latest";
+ boolean checking;
+ void checkUpdate(){
+  if(checking||!unlocked())return;
+  checking=true;status.setText("جارٍ البحث عن تحديث…");
+  new Thread(()->{
+   String message;
+   java.net.HttpURLConnection c=null;
+   try{
+    c=(java.net.HttpURLConnection)new java.net.URL("https://api.github.com/repos/ibrata2/ibra-dive/releases/latest").openConnection();
+    c.setConnectTimeout(7000);c.setReadTimeout(7000);c.setUseCaches(false);
+    c.setRequestProperty("User-Agent","IbraDive/"+VERSION);
+    int code=c.getResponseCode();
+    if(code==404||code==403||code==401)message="للمستودع الخاص افتح الإصدارات وسجّل الدخول للمقارنة";
+    else if(code!=200)message="تعذّر الفحص. جرّب فتح الإصدارات";
+    else {
+     java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
+     StringBuilder body=new StringBuilder();String line;
+     while((line=reader.readLine())!=null)body.append(line);
+     reader.close();
+     String tag=new org.json.JSONObject(body.toString()).getString("tag_name").replaceFirst("^v","");
+     if(!tag.matches("[0-9]+[.][0-9]+[.][0-9]+"))throw new Exception();
+     String[] a=tag.split("[.]"),b=VERSION.split("[.]");int diff=0;
+     for(int i=0;i<3&&diff==0;i++)diff=Integer.compare(Integer.parseInt(a[i]),Integer.parseInt(b[i]));
+     message=diff>0?"متوفر إصدار "+tag+" • افتح الإصدارات للتحميل":"نسختك محدّثة";
+    }
+   }catch(Exception e){message="تعذّر التحقق. افحص الاتصال أو افتح الإصدارات";}
+   finally{if(c!=null)c.disconnect();}
+   final String note=message;
+   runOnUiThread(()->{checking=false;if(!isDestroyed())status.setText(note+" • المثبّت "+VERSION);});
+  }).start();
  }
  void listen(){
   if(!unlocked()){refresh();return;}

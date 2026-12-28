@@ -1,0 +1,12 @@
+Ibra-Dive-Android-Phone.apk	موبايل أندرويد
+Ibra-Dive-Android-Tablet.apk	تابلت أندرويد
+Ibra-Dive-Android-TV.apk	شاشة Android TV أو Google TV
+Ibra-Dive-Android-Box.apk	تي في بوكس أندرويد • مايك الريموت حسب دعم النظام
+Ibra-Dive-Android-Car.apk	شاشة سيارة أندرويد مستقلة • غير مخصص لـ Android Auto
+Ibra-Dive-Android-Universal.apk	أندرويد عام عند عدم معرفة نوع الجهاز
+Ibra-Dive-Windows-x64.zip	كمبيوتر Windows بمعالج Intel أو AMD ‏64 بت
+Ibra-Dive-Windows-ARM64.zip	كمبيوتر Windows بمعالج ARM64 مثل Snapdragon
+Ibra-Dive-MacBook-AppleSilicon.zip	ماك بوك بمعالج Apple Silicon من سلسلة M
+Ibra-Dive-MacBook-Intel.zip	ماك بوك بمعالج Intel
+Ibra-Dive-iPhone-Source.zip	آيفون iOS 27 فأحدث • سورس فقط يحتاج Xcode وتوقيع Apple
+SHA256SUMS.txt	بصمات الملفات للتحقق من التنزيل

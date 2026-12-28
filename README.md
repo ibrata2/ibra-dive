@@ -2,6 +2,10 @@
 
 <img src="iOS/App/Assets.xcassets/AppIcon.appiconset/Icon.png" width="144" alt="Ibra Dive">
 
+## [تنزيل آخر إصدار لكل الأجهزة](https://github.com/ibrata2/ibra-dive/releases/latest)
+
+البحث عن تحديث يعرض رقم النسخة. للمستودع الخاص افتح آخر إصدار بحسابك على GitHub وقارن الرقم يدوياً.
+
 ## اختر نوع الجهاز
 
 | الجهاز | النسخة التجريبية |
@@ -16,7 +20,7 @@
 | Windows x64 و ARM64 | [مشروع سطح المكتب](Desktop) |
 | MacBook Intel و Apple Silicon | [مشروع سطح المكتب](Desktop) |
 
-## شاشة السيارة 0.2
+## شاشة السيارة 1.1.0
 
 التشغيل دائماً افتراضياً ضمن قيود النظام. جرّب «وديني إلى الكرادة» مع تطبيق ملاحة متوافق. تجنّب استخدام الشاشة أثناء القيادة. عند تفعيل «التشغيل عند الوقوف فقط» يطلب التطبيق الموقع الدقيق ويقفل الأوامر لحين رصد سرعة أقل من 1.8 كم بالساعة لمدة خمس ثوانٍ. يتوقف عن التتبع عند مغادرة الواجهة. لا يؤكد GPS وضع ناقل الحركة أو الركن ولا يوقف تطبيقاً خارجياً بعد فتحه.
 
@@ -26,7 +30,7 @@
 
 جرّب «افتح يوتيوب»، «افتح الخرائط»، «افتح الإعدادات»، «واي فاي» أو «ابحث عن بغداد». يتطلب فتح الروابط تطبيقاً مناسباً. ملفات APK موقعة بمفتاح تجريبي غير منشور. قد يلزم حذف النسخة التجريبية قبل تثبيت إصدار بتوقيع آخر.
 
-## Windows و macOS 0.1
+## Windows و macOS 1.1.0
 
 فك الضغط وشغّل البرنامج. يفتح واجهة محلية في المتصفح الافتراضي. جرّب «افتح الحاسبة»، «افتح الملفات» أو «افتح المفكرة». استخدم زر إغلاق التطبيق لإنهاء الخدمة المحلية. تنتهي أيضاً بعد ثماني ساعات. النسخ تجريبية بدون توقيع ناشر أو توثيق Apple وقد يمنعها النظام.
 
@@ -36,7 +40,7 @@
 
 - Android requires Bash, JDK 17+, Android SDK 35 with build-tools 35.0.0, ImageMagick and zip. Set ANDROID_HOME and run `bash Android/build.sh`. Debug APKs appear in build/android/out.
 - Desktop requires Go 1.24+ and Python 3. Run `python3 Desktop/package.py` to create four ZIPs in build/desktop. An internet-enabled speech service may be required at runtime.
-- [Checksums for the distributed preview files](Preview/SHA256SUMS).
+- [Android preview checksums](Preview/SHA256SUMS).
 
 ## iPhone
 

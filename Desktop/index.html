@@ -5,7 +5,7 @@
 <p>التعرّف الصوتي يعتمد على المتصفح وقد يرسل الصوت لخدمته. اختر اللغة ثم اضغط تكلّم.</p>
 <section><button id="talk">تكلّم الآن</button><select id="lang" aria-label="لغة الصوت"><option value="ar-IQ">العربية 🇮🇶</option><option value="en-US">English</option></select></section>
 <form><input id="command" aria-label="الأمر" placeholder="افتح الحاسبة أو ابحث عن بغداد"><button>تنفيذ</button></form>
-<output id="msg" aria-live="polite"></output><section id="keys"></section><button id="quit">إغلاق التطبيق</button></main>
+<output id="msg" aria-live="polite"></output><section id="keys"></section><section><button id="check">البحث عن تحديث • 1.1.0</button><a style="color:#ff97a4;align-self:center" href="https://github.com/ibrata2/ibra-dive/releases/latest" target="_blank" rel="noreferrer">فتح آخر إصدار</a></section><output id="update" aria-live="polite"></output><button id="quit">إغلاق التطبيق</button></main>
 <script>
 const $=id=>document.getElementById(id),say=s=>$('msg').textContent=s;
 const actions=[['الحاسبة','calc','حاسبة','calculator'],['الملفات','files','ملفات','finder'],['المفكرة','notes','مفكرة','notepad'],['يوتيوب','https://www.youtube.com/','youtube','اليوتيوب'],['الخرائط','https://maps.google.com/','maps'],['جوجل','https://google.com/','google','كوكل']];
@@ -24,4 +24,23 @@ document.querySelector('form').onsubmit=e=>{e.preventDefault();run($('command').
 $('quit').onclick=()=>run('quit');
 $('talk').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return say('جرّب Chrome أو استخدم الكتابة');
 const r=new Speech();r.lang=$('lang').value;r.onstart=()=>say('أسمعك…');r.onerror=()=>say('تعذّر سماع الأمر. تحقق من صلاحية المايك أو اكتب الأمر.');r.onresult=e=>{const s=e.results[0][0].transcript;$('command').value=s;run(s)};r.start()};
+const installed='1.1.0';
+function newer(tag){
+ const version=tag.replace(/^v/,'');
+ if(!/^\d+\.\d+\.\d+$/.test(version))throw Error();
+ const current=installed.split('.').map(Number),next=version.split('.').map(Number);
+ for(let i=0;i<3;i++)if(next[i]!==current[i])return next[i]>current[i];
+ return false;
+}
+$('check').onclick=async()=>{
+ const out=$('update');out.textContent='جارٍ البحث…';
+ const controller=new AbortController(),t=setTimeout(()=>controller.abort(),9000);
+ try{
+  const r=await fetch('https://api.github.com/repos/ibrata2/ibra-dive/releases/latest',{credentials:'omit',cache:'no-store',signal:controller.signal});
+  if([401,403,404].includes(r.status)){out.textContent='للمقارنة سجّل الدخول إلى GitHub وافتح آخر إصدار';return}
+  if(!r.ok)throw Error();
+  const tag=(await r.json()).tag_name;
+  out.textContent=newer(tag)?'تحديث متوفر '+tag:'نسختك محدّثة';
+ }catch{out.textContent='تعذّر الفحص. تحقق من الاتصال أو افتح آخر إصدار'}finally{clearTimeout(t)}
+};
 </script></html>

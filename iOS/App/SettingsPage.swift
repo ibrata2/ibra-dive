@@ -15,6 +15,7 @@ enum SpeechChoice {
 }
 
 struct SettingsPage: View {
+    @State private var updateNote = ""
     let paired: Bool
     let signedIn: Bool
     let canSignIn: Bool
@@ -71,6 +72,30 @@ struct SettingsPage: View {
             }
             FlightSection(title: "About") {
                 Outside(title: "Upstream privacy policy", icon: "hand.raised", link: URL(string: "https://skydiveios.com/privacy")!)
+                Button {
+                    updateNote = "جارٍ الفحص…"
+                    Task { @MainActor in
+                        do {
+                            let url = URL(string: "https://api.github.com/repos/ibrata2/ibra-dive/releases/latest")!
+                            let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 9))
+                            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                                updateNote = "افتح الإصدارات بحساب GitHub للمقارنة"
+                                return
+                            }
+                            let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+                            guard let tag = object?["tag_name"] as? String,
+                                  tag.range(of: #"^v?[0-9]+\.[0-9]+\.[0-9]+$"#, options: .regularExpression) != nil else {
+                                updateNote = "تعذّر تحديد الإصدار"
+                                return
+                            }
+                            let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+                            updateNote = latest.compare("1.1.0", options: .numeric) == .orderedDescending ? "يتوفر تحديث \(latest)" : "نسختك محدّثة"
+                        } catch { updateNote = "تعذّر الفحص. تحقق من الاتصال" }
+                    }
+                } label: { FlightRow(title: "البحث عن تحديث • 1.1.0", icon: "arrow.clockwise") }
+                .buttonStyle(RowButton())
+                if !updateNote.isEmpty { Text(verbatim: updateNote).font(.footnote) }
+                Outside(title: "فتح آخر إصدار", icon: "arrow.up.right", link: URL(string: "https://github.com/ibrata2/ibra-dive/releases/latest")!)
                 Outside(title: "GitHub", icon: "chevron.left.forwardslash.chevron.right", link: URL(string: "https://github.com/ibrata2/ibra-dive")!)
                 Outside(title: "@pallavmac on X", icon: "at", link: Maker.x)
                 Outside(title: "Support the original author", icon: "cup.and.saucer", link: Maker.coffee)

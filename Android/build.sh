@@ -20,14 +20,14 @@ if [[ ! -e "$D/debug.keystore" ]];then
 fi
 if (( $# == 0 )); then set -- Universal Phone Tablet TV Car Box; fi
 for name in "$@"; do
- version=1; permissions=""
+ version=3; permissions=""
  if [[ "$name" == Car ]];then
-  version=2
   permissions='<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-feature android:name="android.hardware.location.gps" android:required="false"/><uses-feature android:name="android.hardware.location" android:required="false"/>'
  fi
  slug=$(echo "$name"|tr A-Z a-z)
  cat > "$D/AndroidManifest.xml" <<XML
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ibrata2.dive.$slug" android:versionCode="$version" android:versionName="0.$version">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ibrata2.dive.$slug" android:versionCode="$version" android:versionName="1.1.0">
+<uses-permission android:name="android.permission.INTERNET"/>
 <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>
 <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
 <uses-feature android:name="android.software.leanback" android:required="false"/>
