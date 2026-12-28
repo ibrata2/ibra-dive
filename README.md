@@ -2,6 +2,40 @@
 
 <img src="iOS/App/Assets.xcassets/AppIcon.appiconset/Icon.png" width="144" alt="Ibra Dive">
 
+## اختر نوع الجهاز
+
+| الجهاز | النسخة التجريبية |
+|---|---|
+| موبايل آيفون | [مشروع iOS 27](iOS) يحتاج توقيع Apple |
+| موبايل أندرويد | [Phone APK](Preview/Ibra-Dive-Android-Phone.apk) |
+| تابلت أندرويد | [Tablet APK](Preview/Ibra-Dive-Android-Tablet.apk) |
+| شاشة Android TV أو Google TV | [TV APK](Preview/Ibra-Dive-Android-TV.apk) |
+| شاشة سيارة أندرويد مستقلة | [Car APK](Preview/Ibra-Dive-Android-Car.apk) أثناء الوقوف فقط |
+| تي في بوكس أندرويد | [Box APK](Preview/Ibra-Dive-Android-Box.apk) |
+| أندرويد عام | [Universal APK](Preview/Ibra-Dive-Android-Universal.apk) |
+| Windows x64 و ARM64 | [مشروع سطح المكتب](Desktop) |
+| MacBook Intel و Apple Silicon | [مشروع سطح المكتب](Desktop) |
+
+## أندرويد 0.1
+
+اختر نسخة واحدة. الحزم تستخدم نفس الأوامر وتختلف بمعرّف التطبيق وتسمية الجهاز. النسخة العامة تخمّن الفئة من وضع النظام وحجم الشاشة. يلزم Android 5 أو أحدث مع دعم تثبيت APK. لا يشمل Android Auto أو أنظمة التلفزيون الأخرى. استخدم الأسهم وزر OK لاختيار تكلّم. يعتمد مايك الريموت على خدمة التعرف الصوتي بالنظام وقد يقتصر على مساعد الشركة. تتوفر الأزرار والكتابة عند غياب الخدمة.
+
+جرّب «افتح يوتيوب»، «افتح الخرائط»، «افتح الإعدادات»، «واي فاي» أو «ابحث عن بغداد». يتطلب فتح الروابط تطبيقاً مناسباً. ملفات APK موقعة بمفتاح تجريبي غير منشور. قد يلزم حذف النسخة التجريبية قبل تثبيت إصدار بتوقيع آخر.
+
+## Windows و macOS 0.1
+
+فك الضغط وشغّل البرنامج. يفتح واجهة محلية في المتصفح الافتراضي. جرّب «افتح الحاسبة»، «افتح الملفات» أو «افتح المفكرة». استخدم زر إغلاق التطبيق لإنهاء الخدمة المحلية. تنتهي أيضاً بعد ثماني ساعات. النسخ تجريبية بدون توقيع ناشر أو توثيق Apple وقد يمنعها النظام.
+
+خدمة الصوت على الكمبيوتر والموبايل قد ترسل الكلام إلى مزود التعرّف. تدعم الإصدارات الجديدة أوامر محددة فقط، ولا تشاهد الشاشة أو تتحكم داخل التطبيقات مثل مشروع الآيفون.
+
+### Build
+
+- Android requires Bash, JDK 17+, Android SDK 35 with build-tools 35.0.0, ImageMagick and zip. Set ANDROID_HOME and run `bash Android/build.sh`. Debug APKs appear in build/android/out.
+- Desktop requires Go 1.24+ and Python 3. Run `python3 Desktop/package.py` to create four ZIPs in build/desktop. An internet-enabled speech service may be required at runtime.
+- [Checksums for the distributed preview files](Preview/SHA256SUMS).
+
+## iPhone
+
 نسخة إبراهيم روسم الخاصة من [Mobile Dive](https://github.com/PallavAg/mobile-dive) للتحكم بالآيفون بالصوت. تتضمن أيقونة وشاشة بدء ومعرّفات مستقلة وترجمة عربية جزئية لأزرار الجلسة والإعدادات.
 
 ## التشغيل

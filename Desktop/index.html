@@ -1,0 +1,27 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ibra Dive</title><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:640px;padding:6vh 20px;background:radial-gradient(ellipse at top,#281720,#0e1017 60%);min-height:100vh;text-align:center;color:white;font:18px/1.7 system-ui}img{border-radius:24px}h1{margin:0}small{color:#ff97a4}button,input,select{color:white;padding:14px;border:1px solid #424656;border-radius:14px;font:inherit;background:#222532;min-width:0}button{cursor:pointer}button:hover,button:focus{border-color:#ff5d73}section,form{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:14px auto}form{grid-template-columns:1fr auto}#talk{background:#bc1636}p{font-size:15px;color:#c1c5d4}output{display:block;min-height:2em}
+</style><main><img src="icon.png" width="94" alt=""><h1>Ibra Dive</h1><small dir="ltr">DEVICE_NAME</small>
+<p>التعرّف الصوتي يعتمد على المتصفح وقد يرسل الصوت لخدمته. اختر اللغة ثم اضغط تكلّم.</p>
+<section><button id="talk">تكلّم الآن</button><select id="lang" aria-label="لغة الصوت"><option value="ar-IQ">العربية 🇮🇶</option><option value="en-US">English</option></select></section>
+<form><input id="command" aria-label="الأمر" placeholder="افتح الحاسبة أو ابحث عن بغداد"><button>تنفيذ</button></form>
+<output id="msg" aria-live="polite"></output><section id="keys"></section><button id="quit">إغلاق التطبيق</button></main>
+<script>
+const $=id=>document.getElementById(id),say=s=>$('msg').textContent=s;
+const actions=[['الحاسبة','calc','حاسبة','calculator'],['الملفات','files','ملفات','finder'],['المفكرة','notes','مفكرة','notepad'],['يوتيوب','https://www.youtube.com/','youtube','اليوتيوب'],['الخرائط','https://maps.google.com/','maps'],['جوجل','https://google.com/','google','كوكل']];
+async function run(s){
+const q=s.toLowerCase().trim().replace(/[أإ]/g,'ا').replace(/^(افتح|شغل|open|launch) +/,'');
+let a=actions.find(row=>row.includes(q))?.[1];
+const search=q.match(/^(?:ابحث عن|بحث عن|search for|search) +(.+)$/);
+if(search)a='https://www.google.com/search?q='+encodeURIComponent(search[1]);
+if(s==='quit')a='quit';
+if(!a)return say('اختر أمر من القائمة أو اكتب «ابحث عن» ثم الموضوع');
+if(a.startsWith('https:')){const link=document.createElement('a');link.href=a;link.target='_blank';link.rel='noreferrer';link.textContent='فتح '+s;link.style.color='white';$('msg').replaceChildren(link);link.click();return}
+try{const r=await fetch(a,{method:'POST',headers:{'X-Dive':'1'}});say(!r.ok?'تعذّر فتح التطبيق':a==='quit'?'تم الإغلاق. تگدر تغلق التبويب.':'تم طلب فتح '+s)}catch{say('شغّل Ibra Dive من جديد')}
+}
+for(const row of actions){const b=document.createElement('button');b.textContent=row[0];b.onclick=()=>run(row[0]);$('keys').append(b)}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run($('command').value)};
+$('quit').onclick=()=>run('quit');
+$('talk').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return say('جرّب Chrome أو استخدم الكتابة');
+const r=new Speech();r.lang=$('lang').value;r.onstart=()=>say('أسمعك…');r.onerror=()=>say('تعذّر سماع الأمر. تحقق من صلاحية المايك أو اكتب الأمر.');r.onresult=e=>{const s=e.results[0][0].transcript;$('command').value=s;run(s)};r.start()};
+</script></html>
