@@ -12,7 +12,7 @@ class Brain(BaseHTTPRequestHandler):
         items = re.findall(r'\[(\d+)\] ([\w ]+?) "(.*)" at', text)
         asked = [c['id'] for m in body['messages'] for c in (m.get('tool_calls') or [])]; answered = [m['tool_call_id'] for m in body['messages'] if m['role'] == 'tool']
         print(f"--- turn {turn} image={len(parts) > 1} controls={len(items)} paired={asked == answered} last={[m['content'][:120] for m in body['messages'] if m['role'] == 'tool'][-2:]}\n{text[:900]}", file=log)
-        def s(name, **a): return {'id': f'c{turn}{name}', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(a)}}
+        def s(tool, **a): return {'id': f'c{turn}{tool}', 'type': 'function', 'function': {'name': tool, 'arguments': json.dumps(a)}}
         find = lambda w: next((int(i[0]) for i in items if w.lower() in i[2].lower()), None)
         calls = {1: [s('open_app', name='TextEdit')], 2: [s('press_keys', keys='cmd+n')], 3: [s('type_text', text='مرحبا من Ibra Dive\nHello')],
                  4: [s('press_keys', keys='cmd+a'), s('menu', path='Edit > Copy')], 5: [s('open_app', name='الحاسبة')],
