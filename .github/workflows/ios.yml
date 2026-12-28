@@ -1,0 +1,53 @@
+name: iPhone IPA
+on:
+  push:
+    branches: [v2]
+    paths: ['iOS/**', 'Tools/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            build/sdk.zip
+            build/TestFlight/runtime
+          key: ios-${{ hashFiles('iOS/Vendor/**', 'iOS/Native/**', 'Tools/prepare*.sh') }}
+          restore-keys: ios-
+      - name: Tools
+        run: |
+          which xcodegen || brew install xcodegen
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup target add --toolchain 1.95.0 aarch64-apple-ios
+          xcrun -f metal >/dev/null 2>&1 && xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      - name: Prepare
+        env: { FLIGHT_FETCH_LOCKED: '1', RUSTUP_TOOLCHAIN: '1.95.0' }
+        run: bash Tools/prepare.sh || { cat build/TestFlight/flight-core.log; exit 1; }
+      - name: Build
+        run: |
+          set -o pipefail
+          cd build/TestFlight/src
+          xcodebuild archive -project MobileDive.xcodeproj -scheme MobileDive -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/dive.xcarchive" \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -nE 'error:|BUILD FAILED|ARCHIVE FAILED' "$RUNNER_TEMP/build.log" | sort -u | head -60; tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Package
+        run: |
+          cd "$RUNNER_TEMP"; mkdir -p Payload out
+          cp -R dive.xcarchive/Products/Applications/*.app Payload/
+          zip -qry out/Ibra-Dive-iPhone.ipa Payload
+          ls -la Payload/*.app Payload/*.app/PlugIns; du -h out/*.ipa
+          lipo -info Payload/*.app/MobileDive
+          plutil -p Payload/*.app/Info.plist | grep -E 'Bundle(Identifier|Version|Short)|MinimumOS'
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone, path: '${{ runner.temp }}/out/*.ipa', retention-days: 5 }

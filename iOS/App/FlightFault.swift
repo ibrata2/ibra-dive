@@ -22,7 +22,7 @@ struct FlightFault: Error, Equatable, Sendable {
     /// here needs the owner, repeats an input or writes to iOS without a check.
     var passes: Bool { [21, 22, 31, 35, 36, 37, 39, 42, 44, 45, 46, 49, 51, 61, 64].contains(code) }
     /// Waits for something the owner does elsewhere. Coming back is the retry.
-    var awaitsReturn: Bool { [38, 40, 41, 52, 61].contains(code) }
+    var awaitsReturn: Bool { [24, 38, 40, 41, 52, 61].contains(code) }
     func traced(_ text: String) -> Self {
         var copy = self
         copy.trace = text
@@ -70,6 +70,12 @@ extension FlightFault {
         message: "Ibra Dive Local only connects this iPhone to itself. iOS needs your OK to add it.",
         steps: ["Tap **Try again**, then **Allow**, and enter your passcode.",
                 "On a work or school iPhone, an administrator may block VPNs."])
+    /// The certificate this copy was signed with has no Network Extensions.
+    static let vpnMissing = Self(code: 24, title: "Turn on LocalDevVPN first",
+        message: "The certificate this copy was signed with doesn’t include VPN, so Ibra Dive needs a free helper app for the local connection.",
+        steps: ["Get **LocalDevVPN** from the App Store and open it.",
+                "Tap **Connect** and allow the VPN.",
+                "Come back here and tap **Try again**."])
     static let vpnStart = Self(code: 21, title: "The local VPN didn’t start",
         message: "Another VPN or a VPN rule may be holding the connection.",
         steps: ["Open **Settings › General › VPN & Device Management** and disconnect other VPNs.",
@@ -294,7 +300,7 @@ extension FlightFault {
 
     /// Every fixed entry, for tests and for checking the guide.
     static let all: [Self] = [.localNetwork, .pairWiFi, .pairTimeout, .pairDeclined, .pairLocked, .pairSaved, .pairSetup,
-        .vpnPermission, .vpnStart, .vpnLost, .vpnStop,
+        .vpnPermission, .vpnMissing, .vpnStart, .vpnLost, .vpnStop,
         .cellular, .notFound, .occupied, .pairingRejected, .identity, .verification, .tunnel, .services, .locked, .internalProblem,
         .developerMode, .supportWiFi, .download, .storage, .integrity, .request, .apple, .denied, .install, .settling, .existing, .inventory, .paused,
         .foreground, .panelOpen, .networkChange, .home, .setupTimeout, .restoreCellular,

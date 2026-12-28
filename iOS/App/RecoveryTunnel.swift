@@ -49,7 +49,20 @@ import Foundation
         shared=false
         let manager:NETunnelProviderManager
         do {
-            let current=try await Self.existing()
+            let current:NETunnelProviderManager?
+            do {current=try await Self.existing()}
+            catch {
+                // Re-signed without Network Extensions, iOS refuses our own
+                // route. A loopback VPN such as LocalDevVPN does the same job.
+                guard LoopbackProbe.hasVPN() else {throw FlightFault.vpnMissing.traced(Self.describe(error))}
+                let returns:Bool
+                if let loopback {returns=await loopback.value}
+                else {returns=await LoopbackProbe.returns()}
+                self.loopback=nil
+                guard returns else {throw FlightFault.vpnMissing.traced(Self.describe(error))}
+                shared=true;displaced=false
+                return
+            }
             // Our own route left on by an interrupted run. It carries nothing
             // else, so close it here instead of sending the owner to Settings.
             if let old=current?.connection,!Self.idle(old) {
