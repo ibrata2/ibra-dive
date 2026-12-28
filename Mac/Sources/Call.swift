@@ -5,7 +5,7 @@ import SwiftUI
 /// One call, from Start until Stop, and what the windows show about it.
 @MainActor final class Call: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     enum Stage { case listening, hearing, thinking, acting, asking, done, stopped }
-    struct Line: Identifiable { let id = UUID(), mine: Bool, text: String }
+    struct Line: Identifiable { let id = UUID(); let mine: Bool; let text: String }
     static let shared = Call()
 
     @Published private(set) var on = false
