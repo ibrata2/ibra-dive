@@ -79,7 +79,12 @@ enum Page: String { case home, setup, settings, ai, help, about }
 struct MainView: View {
     @ObservedObject var call = Call.shared
     @State private var page: Page = Store.on("setup", false) ? .home : .setup
-    @State private var draft = "", key = "", note = "", testing = false, update = "", others = [String]()
+    @State private var draft = ""
+    @State private var key = ""
+    @State private var note = ""
+    @State private var testing = false
+    @State private var update = ""
+    @State private var others = [String]()
     @State private var beat = 0
     private let pulse = Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()
     private var ready: Bool { Hands.trusted && Hands.sees && Ears.ready && Brain.ready }
