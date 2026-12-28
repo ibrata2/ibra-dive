@@ -2,7 +2,7 @@
 import base64, json, re, sys, os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); turn = 0; stage = 0; waits = [0]; log = open(out + '/brain.log', 'w', buffering=1)
-def step(name, **a): return {'id': f'c{turn}{name}', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(a)}}
+def step(tool, **a): return {'id': f'c{turn}{tool}', 'type': 'function', 'function': {'name': tool, 'arguments': json.dumps(a)}}
 class Brain(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):

@@ -14,10 +14,11 @@ final class Ui {
  static GradientDrawable shape(Context c,int color,float r){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(c,r));return g;}
  /** Pressed, and a clear ring for a remote. */
  static Drawable touch(Context c,int color,float r){
-  GradientDrawable f=shape(c,color,r);f.setStroke(dp(c,3),INK);
-  StateListDrawable s=new StateListDrawable();s.addState(new int[]{android.R.attr.state_focused},f);s.addState(new int[]{},shape(c,color,r));
-  return new RippleDrawable(ColorStateList.valueOf(0x33ffffff),s,shape(c,0xffffffff,r));
+  GradientDrawable f=shape(c,color,r),p=shape(c,Color.alpha(color)==0?0x22ffffff:mix(color),r);f.setStroke(dp(c,3),INK);
+  StateListDrawable s=new StateListDrawable();s.addState(new int[]{android.R.attr.state_pressed},p);s.addState(new int[]{android.R.attr.state_focused},f);s.addState(new int[]{},shape(c,color,r));
+  s.setExitFadeDuration(160);return s;
  }
+ private static int mix(int c){return Color.rgb((Color.red(c)*4+255)/5,(Color.green(c)*4+255)/5,(Color.blue(c)*4+255)/5);}
  static TextView text(Context c,CharSequence s,float size,int color){
   TextView v=new TextView(c);v.setText(s);v.setTextSize(size*big);v.setTextColor(color);v.setLineSpacing(0,1.18f);
   v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);return v;

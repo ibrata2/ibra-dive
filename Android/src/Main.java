@@ -112,7 +112,7 @@ public class Main extends Activity {
   if(c!=null&&c.question!=null){
    LinearLayout q=Ui.group(side,null);q.setPadding(dp(18),dp(16),dp(18),dp(16));q.addView(Ui.bold(Ui.text(this,c.question,18,Ui.INK)));Ui.gap(q,12);
    LinearLayout r=new LinearLayout(this);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMarginStart(dp(10));
-   r.addView(Ui.button(this,t("سماح","Allow"),0,()->c.allow(true)),new LinearLayout.LayoutParams(0,-2,1));r.addView(Ui.button(this,t("عدم السماح","Don’t allow"),1,()->c.allow(false)),p);q.addView(r);Ui.gap(side,12);
+   r.addView(Ui.button(this,t("سماح","Allow"),0,()->c.allow(true)),new LinearLayout.LayoutParams(0,-2,1));TextView no=Ui.button(this,t("عدم السماح","Don’t allow"),1,()->c.allow(false));r.addView(no,p);q.addView(r);if(k.equals("tv"))no.post(no::requestFocus);Ui.gap(side,12);
   }else if(live){
    ScrollView s=new ScrollView(this);Ui.plain(s);talk=Ui.text(this,"",16,Ui.DETAIL);s.addView(talk);side.addView(s,new LinearLayout.LayoutParams(-1,wide?0:dp(150),wide?1:0));Ui.gap(side,10);scroll=s;
   }else{
@@ -128,7 +128,7 @@ public class Main extends Activity {
    Ui.plain(input);input.setBackground(Ui.touch(this,Ui.SURFACE,26));input.setPadding(dp(20),dp(12),dp(20),dp(12));input.setMinHeight(dp(52*Ui.big));input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
    input.setOnEditorActionListener((v,a,e)->{Call n=Call.now;if(n!=null)n.typed(input.getText().toString());input.setText("");return true;});side.addView(input,-1,-2);Ui.gap(side,12);
   }
-  TextView b=Ui.button(this,live?t("إيقاف","Stop"):t("ابدأ","Start"),live?1:0,this::toggle);side.addView(b,-1,-2);if(k.equals("tv"))b.requestFocus();
+  TextView b=Ui.button(this,live?t("إيقاف","Stop"):t("ابدأ","Start"),live?1:0,this::toggle);side.addView(b,-1,-2);if(k.equals("tv")&&!(live&&c.question!=null))b.requestFocus();
   if(!live){
    LinearLayout r=new LinearLayout(this);r.addView(Ui.button(this,t("شلون يشتغل","How it works"),2,()->go("help")),new LinearLayout.LayoutParams(0,-2,1));r.addView(Ui.button(this,t("الإعدادات","Settings"),2,()->go("settings")),new LinearLayout.LayoutParams(0,-2,1));side.addView(r,-1,-2);
   }
@@ -147,7 +147,7 @@ public class Main extends Activity {
   state.setText(Panel.line(c));mark.mood(c.stage==Agent.Stage.THINKING||c.stage==Agent.Stage.ACTING?2:1);
   if(talk!=null){
    StringBuilder s=new StringBuilder();List<Call.Line> l=Call.lines;
-   for(int i=Math.max(0,l.size()-30);i<l.size();i++)s.append(l.get(i).mine?t("أنت: ","You: "):"Dive: ").append(l.get(i).text).append('\n');
+   for(int i=Math.max(0,l.size()-30);i<l.size();i++)s.append(l.get(i).mine?t("أنت: ","You: "):t("\u200fDive\u200f: ","Dive: ")).append(l.get(i).text).append('\n');
    if(s.length()==0)s.append(t("اطلع لأي تطبيق وتكلّم. يبقى يسمعك ويشتغل لحد ما توقفه.","Go to any app and talk. It keeps listening until you stop it."));
    if(!s.toString().contentEquals(talk.getText())){talk.setText(s);scroll.post(()->{if(scroll!=null)scroll.fullScroll(View.FOCUS_DOWN);});}
   }
