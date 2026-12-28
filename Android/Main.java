@@ -12,6 +12,63 @@ import android.speech.RecognizerIntent;
 import java.util.ArrayList;
 public class Main extends Activity {
  TextView status; EditText input; LinearLayout list; boolean english;
+ boolean car, onlyStopped, visible, tracking;
+ long firstFix=-1,lastFix=-1;
+ TextView motion;
+ final Handler timer=new Handler(Looper.getMainLooper());
+ final Runnable expire=()->{resetSpeed();refresh();};
+ final android.location.LocationListener gps=new android.location.LocationListener(){
+  public void onLocationChanged(android.location.Location l){
+   if(!tracking||!visible||!onlyStopped)return;
+   long now=SystemClock.elapsedRealtime(),t=l.getElapsedRealtimeNanos()/1000000;
+   if(t<=lastFix||now-t>3000||t>now)return;
+   boolean reliable=l.hasSpeed()&&l.hasAccuracy()&&l.getAccuracy()<=20
+     &&(Build.VERSION.SDK_INT<26||!l.hasSpeedAccuracy()||l.getSpeedAccuracyMetersPerSecond()<=1.0f);
+   if(!reliable||!(l.getSpeed()>=0&&l.getSpeed()<0.5f))firstFix=-1;
+   else if(firstFix<0||t-lastFix>3000)firstFix=t;
+   lastFix=t;
+   timer.removeCallbacks(expire);timer.postDelayed(expire,3001-(now-t));refresh();
+  }
+  public void onProviderDisabled(String provider){resetSpeed();refresh();}
+  public void onProviderEnabled(String provider){}
+  public void onStatusChanged(String p,int s,Bundle b){}
+ };
+ void resetSpeed(){timer.removeCallbacks(expire);firstFix=lastFix=-1;}
+ boolean unlocked(){
+  return !onlyStopped||(tracking&&firstFix>=0&&lastFix-firstFix>=5000&&SystemClock.elapsedRealtime()-lastFix<=3000);
+ }
+ void refresh(){
+  if(!car)return;
+  boolean ok=unlocked();
+  motion.setText(!onlyStopped?"التشغيل دائماً • للسائق أثناء السير استخدم الملاحة الصوتية فقط":
+   ok?"توقف حسب GPS • تأكد من ركن السيارة":"الأوامر مقفلة لحين رصد توقف ٥ ثوانٍ. يلزم GPS وموقع دقيق.");
+  for(int i=list.indexOfChild(motion)+1;i<list.getChildCount();i++){
+   View v=list.getChildAt(i);
+   if(v instanceof Button||v instanceof EditText){v.setEnabled(ok);v.setAlpha(ok?1f:0.4f);}
+  }
+ }
+ void stopTracking(){
+  if(tracking)try{((android.location.LocationManager)getSystemService(LOCATION_SERVICE)).removeUpdates(gps);}catch(RuntimeException ignored){}
+  tracking=false;resetSpeed();
+ }
+ void syncGPS(boolean ask){
+  stopTracking();refresh();
+  if(!onlyStopped||!visible)return;
+  if(Build.VERSION.SDK_INT>=23&&checkSelfPermission("android.permission.ACCESS_FINE_LOCATION")!=0){
+   if(ask)requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION","android.permission.ACCESS_COARSE_LOCATION"},42);
+   else motion.setText("الأوامر مقفلة. فعّل الموقع الدقيق أو أعد تفعيل الخيار لطلب الصلاحية.");
+   return;
+  }
+  try{
+   android.location.LocationManager lm=(android.location.LocationManager)getSystemService(LOCATION_SERVICE);
+   lm.requestLocationUpdates("gps",1000,0,gps);tracking=true;
+  }catch(RuntimeException e){motion.setText("لا تتوفر خدمة GPS. الأوامر مقفلة.");}
+ }
+ public void onRequestPermissionsResult(int id,String[] p,int[] g){
+  super.onRequestPermissionsResult(id,p,g);if(id==42)syncGPS(false);
+ }
+ protected void onStart(){super.onStart();visible=true;if(car)syncGPS(false);}
+ protected void onStop(){visible=false;if(car){stopTracking();refresh();}super.onStop();}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  TextView label(String s,int size,int color){
   TextView v=new TextView(this);v.setText(s);v.setTextSize(size);v.setTextColor(color);
@@ -40,9 +97,20 @@ public class Main extends Activity {
   String type=getPackageName().substring(getPackageName().lastIndexOf('.')+1);
   String name=type.equals("tv")?"شاشة تلفزيون":type.equals("box")?"TV Box":type.equals("car")?"شاشة سيارة":type.equals("phone")?"موبايل":type.equals("tablet")?"تابلت":device();
   label(name+"  •  "+Build.MANUFACTURER+" "+Build.MODEL,18,0xffff8895);
-  if(type.equals("car")||device().contains("سيارة"))label("استخدم التطبيق فقط والسيارة متوقفة",18,Color.YELLOW);
+  car=type.equals("car");
+  if(car){
+   SharedPreferences prefs=getSharedPreferences("drive",MODE_PRIVATE);
+   onlyStopped=prefs.getBoolean("onlyStopped",false);
+   Switch sw=new Switch(this);sw.setText("التشغيل عند الوقوف فقط   ");sw.setTextColor(Color.WHITE);sw.setTextSize(20);
+   sw.setMinHeight(dp(56));sw.setChecked(onlyStopped);sw.setSaveEnabled(false);list.addView(sw);
+   motion=label("",16,Color.YELLOW);
+   sw.setOnCheckedChangeListener((v,on)->{
+    onlyStopped=on;prefs.edit().putBoolean("onlyStopped",on).apply();syncGPS(true);
+   });
+  }else if(device().contains("سيارة"))label("استخدم التطبيق فقط والسيارة متوقفة",18,Color.YELLOW);
   label("التعرّف على الصوت عبر خدمة النظام وقد يتطلب الإنترنت. مايك الريموت يعمل إذا أتاحه النظام.",15,0xffc5c9db);
   status=label("جرّب «افتح يوتيوب» أو «ابحث عن بغداد»",18,Color.WHITE);
+  if(car)status.setText("جرّب «وديني إلى الكرادة»");
   Button voice=button("تكلّم  •  المايك",v->listen());
   button("العربية  /  English",v->{english=!english;status.setText(english?"English":"العربية");});
   input=new EditText(this);input.setHint("اكتب أمر هنا");input.setHintTextColor(Color.LTGRAY);input.setTextColor(Color.WHITE);input.setSingleLine();list.addView(input,-1,-2);
@@ -52,6 +120,7 @@ public class Main extends Activity {
   voice.requestFocus();
  }
  void listen(){
+  if(!unlocked()){refresh();return;}
   Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
     .putExtra(RecognizerIntent.EXTRA_LANGUAGE,english?"en-US":"ar-IQ")
@@ -66,7 +135,13 @@ public class Main extends Activity {
   else status.setText("لم أستلم صوتاً. جرّب مرة ثانية أو اكتب الأمر.");
  }
  void run(String raw){
+  if(!unlocked()){refresh();status.setText("بعد تأكيد التوقف اضغط تنفيذ لإعادة المحاولة");return;}
   String q=raw.trim().toLowerCase(java.util.Locale.ROOT).replace('إ','ا').replace('أ','ا').replaceFirst("^(افتح|شغل|open|launch) +","");
+  if(car&&q.matches("(خذني الى|وديني الى|وديني|navigate to) +.+")){
+   String dest=q.replaceFirst("^(خذني الى|وديني الى|وديني|navigate to) +","");
+   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("google.navigation:q="+Uri.encode(dest))));}
+   catch(RuntimeException e){status.setText("لم أجد تطبيق ملاحة متوافق");}return;
+  }
   Intent i;
   if(q.matches("(ال)?اعدادات|settings"))i=new Intent(Settings.ACTION_SETTINGS);
   else if(q.matches("واي فاي|الواي فاي|wifi|wi-fi"))i=new Intent(Settings.ACTION_WIFI_SETTINGS);
