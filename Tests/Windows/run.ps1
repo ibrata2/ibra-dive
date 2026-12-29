@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Continue'; New-Item shots -ItemType Directory -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 function Shot($name) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$pwd\shots\$name.png"); $g.Dispose(); $i.Dispose() }
+New-Item HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null; Set-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Edge HideFirstRunExperience 1 -Type DWord
 $data = "$env:APPDATA\Ibra Dive"; New-Item $data -ItemType Directory -Force | Out-Null
 (Get-CimInstance Win32_OperatingSystem).Caption | Tee-Object shots\system.txt
 (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }; (New-Object -ComObject Shell.Application).MinimizeAll()

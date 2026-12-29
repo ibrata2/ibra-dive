@@ -75,7 +75,7 @@ static class Hands {
         var a = Sight(); var found = new List<Item>();
         if (look.Pid == me || look.Window == IntPtr.Zero) return found;
         var keep = a.CreateCacheRequest();
-        foreach (var p in new[] { 30001, 30003, 30005, 30008, 30010, 30013, 30019, 30045, 30079, 30086 }) keep.AddProperty(p);
+        foreach (var p in new[] { 30001, 30003, 30005, 30008, 30010, 30013, 30019, 30041, 30045, 30079, 30086 }) keep.AddProperty(p);
         keep.AutomationElementMode = AutomationElementMode.AutomationElementMode_None;
         var wanted = a.CreateAndCondition(a.CreatePropertyCondition(30016, true), a.CreatePropertyCondition(30022, false));
         // Menus and drop-downs are windows of their own above the one in front.
@@ -105,7 +105,7 @@ static class Hands {
                 if (label.Length > 110) label = label.Substring(0, 110) + "…";
                 if (secret) label += " (password)";
                 if (e.CachedIsEnabled == 0) label += " (off)";
-                if (e.GetCachedPropertyValue(30086) is int on && kind != "button") label += on == 1 ? " (checked)" : " (not checked)";
+                if (e.GetCachedPropertyValue(30041) is bool toggles && toggles && e.GetCachedPropertyValue(30086) is int on && kind != "button") label += on == 1 ? " (checked)" : " (not checked)";
                 if (e.GetCachedPropertyValue(30079) is bool chosen && chosen) label += " (selected)";
                 if (e.CachedHasKeyboardFocus != 0) label += " (focused)";
                 if (!seen.Add(label + (box.X + box.Width / 2) / 6 + "," + (box.Y + box.Height / 2) / 6)) continue;

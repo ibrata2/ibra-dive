@@ -101,6 +101,7 @@ sealed class MainWindow : Window {
         SourceInitialized += (_, __) => { var on = 1; Native.DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref on, 4); };
         // Closing keeps it ready beside the clock, where it can also be quit.
         Closing += (_, e) => { if (App.Quitting) return; e.Cancel = true; Hide(); App.Tray.Hint(); };
+        Activated += (_, __) => call.Refresh(); Deactivated += (_, __) => call.Refresh();
         call.Changed += Sync; call.Aside += () => { if (IsVisible && WindowState != WindowState.Minimized) WindowState = WindowState.Minimized; };
         Draw();
     }
@@ -136,7 +137,7 @@ sealed class MainWindow : Window {
         if (call.Question != null) mid = Make.Box(Make.Stack(12, Make.Text(call.Question, 16, null, true), Make.Pair(Make.Pill(T("سماح", "Allow"), () => call.Reply(true)), Make.Pill(T("عدم السماح", "Don’t Allow"), () => call.Reply(false), false))));
         else if (call.On) { talk = new StackPanel(); talkScroll = new ScrollViewer { Content = talk, Height = 130, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }; Talk(); mid = talkScroll; }
         else mid = Make.Sheet(T("جرّب تكول", "Try saying"), new[] { T("افتح المتصفح ودورلي على سعر الدولار اليوم", "Open the browser and find today’s dollar rate"), T("اكتبلي ملاحظة بيها مواعيد باچر", "Write a note with tomorrow’s appointments"), T("افتح التنزيلات ورتبها حسب التاريخ", "Open Downloads and sort it by date") }
-            .Select(w => Make.Row("“" + w + "”", null, null, () => { call.Start(); call.Take(w); })).ToArray());
+            .Select(w => Make.Row(T("«" + w + "»", "“" + w + "”"), null, null, () => { call.Start(); call.Take(w); })).ToArray());
         UIElement type = null;
         if (call.On) {
             draft = new TextBox { Text = typed, MaxLength = 4000 }; var d = draft; draft.KeyDown += (_, e) => { if (e.Key == Key.Enter && d.Text.Trim() != "") { var w = d.Text; d.Text = typed = ""; call.Take(w); } };
@@ -165,6 +166,7 @@ sealed class MainWindow : Window {
         yield return Step(1, Brain.Ready, T("الذكاء", "The AI"), T("هو اللي يفهم طلبك ويسمعك ويقرا الشاشة. Gemini من كوكل بيه مفتاح مجاني.", "It understands you, hears you and reads the screen. Google Gemini has a free key."), Brain.Ready ? T("تغيير", "Change") : T("ربط الذكاء", "Connect an AI"), () => Go("ai"));
         yield return Step(2, Ears.Microphone, T("المايك", "Microphone"), Ears.Microphone ? T("لكيت مايك. إذا ما سمعك، افحص السماح من إعدادات الويندوز.", "Found a microphone. If it can’t hear you, check the permission in Windows Settings.") : T("وصّل مايك أو سماعة بيها مايك. بدونه تكدر تكتب طلبك.", "Connect a microphone or headset. Without one you can type."), T("إعدادات المايك", "Microphone settings"), () => Web("ms-settings:privacy-microphone"));
         yield return Make.Pill(Brain.Ready ? T("تم", "Done") : T("كمّل بعدين", "Finish later"), () => { Store.Put("setup", true); Go("home"); }, Brain.Ready);
+        var other = new Button { Content = Make.Text(T("English", "العربية"), 14, Tint.Detail, true), Padding = new Thickness(14, 6, 14, 6), HorizontalAlignment = HorizontalAlignment.Center }; other.Click += (_, __) => { Store.Put("lang", Arabic ? "en" : "ar"); App.Tray.Name(); Draw(); }; yield return other;
     }
     UIElement Switch(string name, string more, bool on, Action<bool> set) => Make.Row(name, more, on ? T("شغّال", "On") : T("مطفي", "Off"), () => { set(!on); Draw(); });
     IEnumerable<UIElement> Settings() {
@@ -216,7 +218,7 @@ sealed class MainWindow : Window {
     IEnumerable<UIElement> About() {
         yield return new Mark(92) { HorizontalAlignment = HorizontalAlignment.Left };
         yield return Title_("Ibra Dive", T("برمجة وتطوير ابراهيم الخزرجي", "Developed by Ibrahim Alkhazraji") + "\n" + T("الإصدار ", "Version ") + Version);
-        yield return Make.Sheet(null, Make.Row(T("موقع تطبيقاتي", "My apps"), "ibraprogram.netlify.app", "›", () => Web("https://ibraprogram.netlify.app/")), Make.Row("Telegram", "t.me/ibraprogram", "›", () => Web("https://t.me/ibraprogram")), Make.Row("TikTok", "@ibraprogram", "›", () => Web("https://www.tiktok.com/@ibraprogram")));
+        yield return Make.Sheet(null, Make.Row(T("موقع تطبيقاتي", "My apps"), "ibraprogram.netlify.app", "›", () => Web("https://ibraprogram.netlify.app/")), Make.Row("Telegram", "t.me/ibraprogram", "›", () => Web("https://t.me/ibraprogram")), Make.Row("TikTok", "\u200E@ibraprogram", "›", () => Web("https://www.tiktok.com/@ibraprogram")));
         yield return Make.Sheet(T("المصدر المفتوح", "Open source"), Make.Row("Mobile Dive", T("هذا التطبيق مبني على فكرة وتعليمات Mobile Dive للآيفون، من PallavAg. رخصة Apache 2.0. مستقل عن Google وOpenAI وMicrosoft.", "Based on the design and instructions of Mobile Dive for iPhone by PallavAg, Apache 2.0. Not affiliated with Google, OpenAI or Microsoft."), "›", () => Web("https://github.com/PallavAg/mobile-dive")));
     }
     async void Check() {
@@ -233,13 +235,13 @@ sealed class MainWindow : Window {
 sealed class PanelWindow : Window {
     static readonly Call call = Call.Now; readonly Mark mark; readonly TextBlock words; readonly Border ask; string asked;
     public PanelWindow() {
-        Title = "Ibra Dive bar"; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false; ShowActivated = false; Focusable = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; FontFamily = Make.Face; Resources = Tint.Styles;
+        Title = "Ibra Dive bar"; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false; ShowActivated = false; Focusable = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.Height; Width = 520; FontFamily = Make.Face; Resources = Tint.Styles;
         mark = new Mark(24, false) { State = () => (call.On, call.Working, call.Level) };
         words = Make.Text("", 14); words.MaxWidth = 400; words.MaxHeight = 110; words.TextTrimming = TextTrimming.CharacterEllipsis; words.VerticalAlignment = VerticalAlignment.Center; words.Margin = new Thickness(12, 0, 12, 0);
         var stop = new Button { Content = new TextBlock { Text = "✕", FontSize = 11, FontWeight = FontWeights.Bold }, Background = Tint.Red, Width = 28, Height = 28, Tag = new CornerRadius(14), Focusable = false }; stop.Click += (_, __) => call.End(); System.Windows.Automation.AutomationProperties.SetName(stop, T("إيقاف", "Stop"));
         var row = new DockPanel(); DockPanel.SetDock(stop, Dock.Right); DockPanel.SetDock(mark, Dock.Left); row.Children.Add(stop); row.Children.Add(mark); row.Children.Add(words);
         ask = new Border { Visibility = Visibility.Collapsed };
-        Content = new Border { Background = Tint.Of("#F20B0B0D"), BorderBrush = Tint.Of("#30FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(23), Padding = new Thickness(14, 8, 8, 8), Child = Make.Stack(0, row, ask) };
+        Content = new Border { Background = Tint.Of("#F20B0B0D"), BorderBrush = Tint.Of("#30FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(23), HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(14, 8, 8, 8), Child = Make.Stack(0, row, ask) };
         SourceInitialized += (_, __) => {
             var h = new WindowInteropHelper(this).Handle; Native.SetWindowLong(h, -20, Native.GetWindowLong(h, -20) | 0x08000000 | 0x80);
 #if !TEST
@@ -251,7 +253,8 @@ sealed class PanelWindow : Window {
     }
     void Place() { var w = SystemParameters.WorkArea; Left = w.Left + (w.Width - ActualWidth) / 2; Top = w.Top + 8; }
     void Sync() {
-        if (!call.On) { Hide(); return; }
+        // The main window already says all of this.
+        if (!call.On || App.Window?.IsActive == true) { Hide(); return; }
         FlowDirection = Arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         words.Text = call.Question ?? call.Line; words.FontWeight = call.Question == null ? FontWeights.Normal : FontWeights.SemiBold;
         if (asked != call.Question) {

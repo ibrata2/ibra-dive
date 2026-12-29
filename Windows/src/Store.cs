@@ -39,7 +39,14 @@ static class Store {
     }
     public static void Keep(string name, string value) =>
         Put("key." + name, string.IsNullOrEmpty(value) ? null : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)));
-    public static bool Arabic { get { var l = Get("lang"); return l == "" ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "en" || CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar" : l == "ar"; } }
+    static bool? usual;
+    /// Many owners keep Windows in English, so an Arabic keyboard or region counts too.
+    static bool Usual() {
+        if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" || CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar") return true;
+        foreach (System.Windows.Forms.InputLanguage i in System.Windows.Forms.InputLanguage.InstalledInputLanguages) if (i.Culture.TwoLetterISOLanguageName == "ar") return true;
+        try { return Array.IndexOf(new[] { "IQ", "SA", "AE", "KW", "QA", "BH", "OM", "YE", "JO", "SY", "LB", "PS", "EG", "SD", "LY", "TN", "DZ", "MA" }, Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\International\Geo", "Name", "") as string) >= 0; } catch (Exception) { return false; }
+    }
+    public static bool Arabic { get { var l = Get("lang"); return l == "" ? (bool)(usual ??= Usual()) : l == "ar"; } }
     /// Every text on screen, in the owner's language.
     public static string T(string ar, string en) => Arabic ? ar : en;
 }

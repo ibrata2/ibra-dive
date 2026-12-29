@@ -2,6 +2,7 @@
 # Drives a real call on an emulator. $1: Phone, TV or Car.
 set -uo pipefail
 name=$1; out=shots/$name; mkdir -p "$out"; rm -f "$out"/*; pkg=io.github.ibrata2.ibradive
+NAV=0; [[ $name == Car ]] && NAV=48 # The car's test screen keeps a bar of buttons below.
 case $name in TV) pkg=$pkg.tv;; Car) pkg=$pkg.car;; esac
 python3 Tests/Android/brain.py "$out" & brain=$!
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
@@ -17,15 +18,15 @@ adb shell "am start -W -n $pkg/io.github.ibrata2.dive.Main --es base http://10.0
 [[ $name == Car ]] && { sleep 3; shot 2-share; adb shell input tap 722 361; sleep 2; }
 sleep 1; shot 2-call
 [[ $name == Phone ]] || { adb shell input keyevent 3; sleep 2; }
-for i in $(seq 1 100); do sleep 1; [[ $i == 16 ]] && shot 3-work; grep -q 'stage 6' "$out/brain.log" && break; done
+for i in $(seq 1 100); do sleep 1; [[ $i == 16 ]] && shot 3-work; grep -q 'stage 7' "$out/brain.log" && break; done
 sleep 3; shot 3-ask; [[ $name == TV ]] && { adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1; shot 3-focus; }
 read -r w h < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' '); d=$(adb shell wm density | tail -1 | grep -oE '[0-9]+')
 if [[ $name == TV ]]; then adb shell input keyevent KEYCODE_DPAD_CENTER
 else adb shell input tap $((w/2 + 90*d/160)) $((h - (28+16+29)*d/160 - ${NAV:-0})); fi
-for i in $(seq 1 25); do sleep 1; grep -q 'stage 8' "$out/brain.log" && break; done
+for i in $(seq 1 25); do sleep 1; grep -q 'stage 9' "$out/brain.log" && break; done
 sleep 2; shot 4-done
 adb shell am start -W -n $pkg/io.github.ibrata2.dive.Main; sleep 2; shot 5-home
 if [[ $name != TV ]]; then adb shell input keyevent 4; fi
 adb logcat -d -s AndroidRuntime:E ActivityManager:W > "$out/crash.log"; adb logcat -d | grep -iE "ibradive|dive\." | tail -80 > "$out/log.txt"
 kill $brain; cat "$out/brain.log"; echo "== crashes"; grep -A12 FATAL "$out/crash.log"
-grep -q 'stage 8' "$out/brain.log" && ! grep -q 'paired=False' "$out/brain.log" && ! grep -q "FATAL" "$out/crash.log"
+grep -q 'stage 9' "$out/brain.log" && ! grep -q 'paired=False' "$out/brain.log" && ! grep -q "FATAL" "$out/crash.log"

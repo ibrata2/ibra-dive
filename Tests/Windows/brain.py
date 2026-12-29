@@ -25,11 +25,11 @@ class Brain(BaseHTTPRequestHandler):
         def click(w, k=''): return s('click', target=w, id=find(w, k) or 0)
         steps = {1: lambda: [s('open_app', name='المفكرة')], 2: lambda: [s('type_text', text='مرحبا من Ibra Dive\nHello 123')],
                  3: lambda: [print('NOTEPAD', 'ok' if has('مرحبا من Ibra Dive Hello 123') else 'WRONG', file=log), s('press_keys', keys='ctrl+a'), s('press_keys', keys='ctrl+c'), s('press_keys', keys='end')][1:],
-                 4: lambda: [click('File', 'item')], 5: lambda: [print('MENU', 'ok' if re.search(r'"(Save As|Open|Page Setup|Exit)', text) else 'WRONG', file=log), s('press_keys', keys='esc', times=2)][1:],
+                 4: lambda: [click('File', 'menu')], 5: lambda: [print('MENU', 'ok' if re.search(r'"(Save As|Open|Page Setup|Exit)', text) else 'WRONG', file=log), s('press_keys', keys='esc', times=2)][1:],
                  6: lambda: [s('open_app', name='الحاسبة')], 7: lambda: [click('7|Seven', 'button')], 8: lambda: [s('press_keys', keys='plus'), s('press_keys', keys='5'), s('press_keys', keys='enter')],
                  9: lambda: [print('CALC', 'ok' if re.search(r'"[^"]*\b12\b', text) else 'WRONG', file=log), s('open_folder', path='Documents')][1:],
                  10: lambda: [print('FOLDER', 'ok' if 'explorer' in text.lower() and 'Documents' in text else 'WRONG', file=log), s('open_url', url='http://127.0.0.1:8099/page')][1:],
-                 11: lambda: [s('wait', seconds=5)], 12: lambda: [click('search box|.*search box.*', 'field'), s('type_text', text='سعر الدولار', submit=True)],
+                 11: lambda: [s('wait', seconds=5), s('wait', seconds=3)], 12: lambda: [click('search box|.*search box.*', 'field'), s('type_text', text='سعر الدولار', submit=True)],
                  13: lambda: [print('WEB', 'ok' if has('sent سعر الدولار') else 'WRONG', file=log), s('confirm', question='تريد أمسح الملاحظة نهائياً؟')][1:]}
         calls = steps.get(turn, lambda: [s('reply', text='كملت كل الخطوات')])()
         if turn == 14: print('CONFIRM', 'ok' if 'OK, the owner allows it.' in [m['content'] for m in body['messages'] if m['role'] == 'tool'] else 'WRONG', file=log)

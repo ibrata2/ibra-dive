@@ -19,20 +19,21 @@ class Brain(BaseHTTPRequestHandler):
         def find(*words): return next((int(i[0]) for w in words for i in items if w.lower() in i[2].lower() and i[1] != 'text'), None)
         global stage
         # A page that is still opening has no names yet. A real model waits as well.
-        if stage > 0 and stage < 6 and not items and waits[0] < 6: waits[0] += 1; calls = [step('wait', seconds=2)]
+        if stage > 0 and stage < 7 and not items and waits[0] < 6: waits[0] += 1; calls = [step('wait', seconds=2)]
         else:
             stage += 1
             if stage == 1: calls = [step('open_settings', page='main')]
             elif stage == 2:
-                hit = find('Display', 'Sound', 'Network', 'Connected', 'Device Preferences', 'Apps')
-                calls = [step('tap', target='a page of Settings', id=hit)] if hit else [step('scroll', direction='down', amount='half')]
-            elif stage == 3: calls = [step('scroll', direction='down', amount='half'), step('press', button='back')]
-            elif stage == 4:
                 hit = find('Search settings', 'Search')
                 calls = [step('tap', target='search', id=hit), step('wait', seconds=3)] if hit else [step('wait', seconds=1)]
-            elif stage == 5: calls = [step('type_text', text='مرحبا wifi')]
-            elif stage == 6: calls = [step('confirm', question='تريد أحذف هذا الملف نهائياً؟')]
-            elif stage == 7: calls = [step('press', button='home')]
+            elif stage == 3: calls = [step('type_text', text='مرحبا wifi')]
+            elif stage == 4: print('TYPED', 'ok' if 'مرحبا wifi' in text else 'no field', file=log); calls = [step('open_settings', page='main')]
+            elif stage == 5:
+                hit = find('Display', 'Sound', 'Network', 'Connected', 'Device Preferences', 'Apps')
+                calls = [step('tap', target='a page of Settings', id=hit)] if hit else [step('scroll', direction='down', amount='half')]
+            elif stage == 6: calls = [step('scroll', direction='down', amount='half'), step('press', button='back')]
+            elif stage == 7: calls = [step('confirm', question='تريد أحذف هذا الملف نهائياً؟')]
+            elif stage == 8: calls = [step('press', button='home')]
             else: calls = [step('reply', text='كملت كل الخطوات')]
             print(f'stage {stage}: {[c["function"]["arguments"] for c in calls]}', file=log)
         reply = json.dumps({'choices': [{'message': {'role': 'assistant', 'content': None, 'tool_calls': calls}}]}).encode()
