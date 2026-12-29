@@ -222,7 +222,7 @@ public class Main extends Activity {
    if(!Brain.ready()){toast(t("الصق المفتاح أول.","Paste the key first."));return;}
    b[0].setText(t("أجرّب…","Testing…"));b[0].setEnabled(false);
    new Thread(()->{String w;try{Brain.ask(new org.json.JSONArray().put(new org.json.JSONObject().put("role","user").put("content","Call reply with the word OK.")),Agent.tools(false));w=null;}catch(Exception e){w=e.getMessage();}
-    final String why=w;runOnUiThread(()->{toast(why==null?t("يشتغل. كلشي جاهز.","It works. All set."):why);if(why==null&&trail.contains("setup")){while(!page.equals("setup"))page=trail.pop();}draw();});}).start();
+    final String why=w;runOnUiThread(()->{if(why==null)toast(t("يشتغل. كلشي جاهز.","It works. All set."));else if(!isFinishing())new AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setMessage(why).setPositiveButton(android.R.string.ok,null).show();if(why==null&&trail.contains("setup")){while(!page.equals("setup"))page=trail.pop();}draw();});}).start();
   });g.addView(b[0],-1,-2);
   if(!p.page.isEmpty()){Ui.gap(g,4);g.addView(Ui.button(this,p.id.equals("gemini")?t("جيب المفتاح المجاني من كوكل","Get the free key from Google"):t("افتح صفحة المفاتيح","Open the page for keys"),2,()->web(p.page)),-1,-2);}
   if(p.id.equals("gemini"))g.addView(Ui.text(this,t("بالخطة المجانية كوكل ممكن تستخدم اللي ترسله لتحسين خدماتها، وعدد الطلبات باليوم محدود.","On the free plan Google may use what you send to improve its services, and requests per day are limited."),13,Ui.DETAIL));
