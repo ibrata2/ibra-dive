@@ -1,0 +1,31 @@
+name: Windows
+on:
+  push:
+    branches: [v2]
+    paths: ['Windows/**', 'Tests/Windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: windows, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -prerelease -products * -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
+          foreach ($t in 0, 1) {
+            & $vs Windows\IbraDive.csproj -restore -nologo -v:m -p:Configuration=Release -p:TestBuild=$t "-p:OutDir=$pwd\build\out$t\" "-p:BaseIntermediateOutputPath=$pwd\build\obj$t\"; if ($LASTEXITCODE) { exit 1 }
+          }
+          mkdir build\windows, build\windows-test | Out-Null; copy build\out0\IbraDive.exe build\windows; copy build\out1\IbraDive.exe build\windows-test; dir build\out0
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"; if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp Windows\Setup.iss; if ($LASTEXITCODE) { exit 1 }; dir build\windows
+      - name: One real request, and the installer
+        run: pwsh Tests/Windows/run.ps1
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tar czf test-Windows.tgz shots; copy build\windows\IbraDive.exe Ibra-Dive-Windows.exe
+          gh release upload dev-builds test-Windows.tgz Ibra-Dive-Windows.exe build/windows/Ibra-Dive-Windows-Setup.exe --clobber
