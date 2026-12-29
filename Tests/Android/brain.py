@@ -19,7 +19,8 @@ class Brain(BaseHTTPRequestHandler):
         def find(*words): return next((int(i[0]) for w in words for i in items if w.lower() in i[2].lower() and i[1] != 'text'), None)
         global stage
         # A page that is still opening has no names yet. A real model waits as well.
-        if stage > 0 and stage < 7 and not items and waits[0] < 6: waits[0] += 1; calls = [step('wait', seconds=2)]
+        field = any(i[1] == 'field' for i in items)
+        if stage > 0 and stage < 7 and waits[0] < 6 and (not items or stage == 2 and 'TV' not in out and not field): waits[0] += 1; calls = [step('wait', seconds=2)]
         else:
             stage += 1
             if stage == 1: calls = [step('open_settings', page='main')]

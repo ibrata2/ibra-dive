@@ -174,6 +174,14 @@ final class Agent {
  }
  private JSONObject picture(Hands h) throws JSONException {
   Shown s=new Shown();s.look=h.look(true);s.pixels=Brain.pixels();
+  // A slow device can still be opening the page. One more look is quicker than a step on the old one.
+  if(shown!=null&&actedAt>0&&shown.look.same(s.look)){
+   long from=SystemClock.uptimeMillis(),end=from+(jumped?3500:1500);
+   while(!over()&&SystemClock.uptimeMillis()<end){
+    SystemClock.sleep(250);
+    if(!shown.look.same(h.look(false))){h.settle(SystemClock.uptimeMillis(),250,1600,350);s.look=h.look(true);break;}
+   }
+  }
   Hands.Look l=s.look;Bitmap b=l.shot;byte[] jpeg=null;
   s.w=1000;s.h=1000;
   if(b!=null){
