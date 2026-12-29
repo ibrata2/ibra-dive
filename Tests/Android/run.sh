@@ -7,6 +7,7 @@ case $name in TV) pkg=$pkg.tv;; Car) pkg=$pkg.car;; esac
 python3 Tests/Android/brain.py "$out" & brain=$!
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 [[ $name == Car ]] && { adb shell wm size 1024x600; adb shell wm density 160; sleep 3; }
+[[ $name == Phone ]] && { adb shell 'echo "_ --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'; adb shell am set-debug-app --persistent com.android.chrome; }
 adb shell settings put global hide_error_dialogs 1; sleep 25
 adb install -r build/android/out/Ibra-Dive-Android-$name.apk || exit 1
 adb shell am start -W -n $pkg/io.github.ibrata2.dive.Main; sleep 4; shot 1-setup

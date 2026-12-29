@@ -23,11 +23,13 @@ class Brain(BaseHTTPRequestHandler):
         else:
             stage += 1
             if stage == 1: calls = [step('open_settings', page='main')]
+            elif stage == 2 and 'Phone' in out: calls = [step('open_url', url='http://10.0.2.2:8099/page')]
+            elif stage == 3 and 'Phone' in out: hit = find('search box') or next((int(i[0]) for i in items if i[1] == 'field'), 0); calls = [step('tap', target='search box', id=hit), step('type_text', text='مرحبا wifi', submit=True)]
             elif stage == 2:
                 hit = find('Search settings', 'Search')
                 calls = [step('tap', target='search', id=hit), step('wait', seconds=3)] if hit else [step('wait', seconds=1)]
             elif stage == 3: calls = [step('type_text', text='مرحبا wifi')]
-            elif stage == 4: print('TYPED', 'ok' if 'مرحبا wifi' in text else 'no field', file=log); calls = [step('open_settings', page='main')]
+            elif stage == 4: print('TYPED', 'sent' if 'sent مرحبا wifi' in text else 'ok' if 'مرحبا wifi' in text else 'no field', file=log); calls = [step('open_settings', page='main')]
             elif stage == 5:
                 hit = find('Display', 'Sound', 'Network', 'Connected', 'Device Preferences', 'Apps')
                 calls = [step('tap', target='a page of Settings', id=hit)] if hit else [step('scroll', direction='down', amount='half')]
@@ -38,4 +40,7 @@ class Brain(BaseHTTPRequestHandler):
             print(f'stage {stage}: {[c["function"]["arguments"] for c in calls]}', file=log)
         reply = json.dumps({'choices': [{'message': {'role': 'assistant', 'content': None, 'tool_calls': calls}}]}).encode()
         self.send_response(200); self.send_header('Content-Length', str(len(reply))); self.end_headers(); self.wfile.write(reply)
+    def do_GET(self):
+        page = '''<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Test page</title><h1>Test page</h1><form onsubmit="document.querySelector('h1').textContent='sent '+document.querySelector('input').value;return false"><input type=search aria-label="search box"></form>'''.encode()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(page))); self.end_headers(); self.wfile.write(page)
 HTTPServer(('0.0.0.0', 8099), Brain).serve_forever()

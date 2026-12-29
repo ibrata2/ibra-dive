@@ -73,7 +73,7 @@ final class Panel {
    words=Ui.text(h,"",15,Ui.INK);words.setMaxLines(2);words.setEllipsize(android.text.TextUtils.TruncateAt.END);words.setMaxWidth(Math.min(h.getResources().getDisplayMetrics().widthPixels*6/10,dp(380)));
    words.setPadding(dp(11),0,dp(11),0);v.addView(words);
    if(!tv){
-    TextView x=Ui.bold(Ui.text(h,"✕",15,Ui.INK));x.setGravity(Gravity.CENTER);x.setBackground(Ui.touch(h,Ui.RED,18));x.setContentDescription(Store.t("إيقاف","Stop"));
+    TextView x=Ui.bold(Ui.text(h,"✕",15,Ui.INK));x.setGravity(Gravity.CENTER);x.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);x.setBackground(Ui.touch(h,Ui.RED,18));x.setContentDescription(Store.t("إيقاف","Stop"));
     x.setOnClickListener(w->{Call n=Call.now;if(n!=null)n.end("");});v.addView(x,dp(36),dp(36));
    }
    at.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;at.y=dp(tv?20:30);
