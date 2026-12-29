@@ -64,13 +64,30 @@ final class Brain {
    OutputStream o=c.getOutputStream();o.write(raw);o.close();
    int code=c.getResponseCode();
    String text=read(code<400?c.getInputStream():c.getErrorStream());
-   if(code!=200)throw explain(code);
+   if(code!=200)throw explain(code,text);
    JSONObject r=new JSONObject(text);
-   if(r.has("error"))throw explain(r.optJSONObject("error")==null?500:r.optJSONObject("error").optInt("code",500));
+   if(r.has("error"))throw explain(r.optJSONObject("error")==null?500:r.optJSONObject("error").optInt("code",500),text);
    return r;
   }catch(IOException e){throw new Fail(0,Store.t("ما وصلت للذكاء. افحص الإنترنت.","Couldn’t reach the AI. Check your internet."));}
   catch(JSONException e){throw new Fail(500,Store.t("رد الذكاء ما انفهم.","The AI’s answer wasn’t readable."));}
   finally{running=null;if(c!=null)c.disconnect();}
+ }
+ /** The service's own reason, without the key. */
+ private static Fail explain(int code,String text){
+  String why="";
+  try{
+   Object o=new JSONTokener(text).nextValue();if(o instanceof JSONArray)o=((JSONArray)o).opt(0);
+   if(o instanceof JSONObject){Object e=((JSONObject)o).opt("error");why=e instanceof JSONObject?((JSONObject)e).optString("message"):e instanceof String?(String)e:"";}
+  }catch(JSONException ignored){}
+  if(!key().isEmpty())why=why.replace(key(),"…");
+  why=why.replaceAll("\\s+"," ").trim();if(why.length()>260)why=why.substring(0,260)+"…";
+  String w=why.toLowerCase(Locale.ROOT),who=provider().id.equals("custom")?model():provider().name;Fail f;
+  if(w.contains("denied access"))f=new Fail(403,Store.t(who+" مانع هذا المشروع. سوي مفتاح بمشروع جديد، وإذا بقى سوي مفتاح بحساب كوكل ثاني.",who+" blocked this project. Make a key in a new project, or with another Google account."));
+  else if(w.contains("leaked"))f=new Fail(403,Store.t("هذا المفتاح انكشف وكوكل وقفته. سوي مفتاح جديد.","This key was exposed, so it was turned off. Make a new one."));
+  else if(w.contains("location is not supported"))f=new Fail(403,Store.t("كوكل ما تفتح الخدمة من مكان اتصالك الحالي. إذا مشغل VPN سده أو بدّل بلده.","Google doesn’t offer this where your connection is. If a VPN is on, turn it off or change its country."));
+  else if(w.contains("api key")||w.contains("auth key")||w.contains("api_key"))f=new Fail(401,Store.t(who+" يكول المفتاح مو صحيح. انسخه كامل من جديد، أو سوي مفتاح جديد.",who+" says the key isn’t valid. Copy the whole key again, or make a new one."));
+  else f=explain(code);
+  return why.isEmpty()?f:new Fail(f.status,f.getMessage()+"\n\u200E"+why+" ("+code+")");
  }
  private static Fail explain(int code){
   String who=provider().id.equals("custom")?model():provider().name;
@@ -122,7 +139,7 @@ final class Brain {
   try{
    c=open("/models",key(),15000);
    int code=c.getResponseCode();
-   if(code!=200)throw explain(code);
+   if(code!=200)throw explain(code,read(c.getErrorStream()));
    JSONArray all=new JSONObject(read(c.getInputStream())).getJSONArray("data");
    List<String> names=new ArrayList<>();
    for(int i=0;i<all.length();i++)names.add(all.getJSONObject(i).getString("id").replaceFirst("^models/",""));

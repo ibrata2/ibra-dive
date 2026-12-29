@@ -37,6 +37,8 @@ static class Store {
         if (kept == "") return "";
         try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(kept), null, DataProtectionScope.CurrentUser)); } catch (Exception) { return ""; }
     }
+    /// A pasted key can bring quotes, spaces or hidden direction marks with it.
+    public static string Clean(string key) => System.Text.RegularExpressions.Regex.Replace(key, "[^!#-&(-~]|[`,;]", "");
     public static void Keep(string name, string value) =>
         Put("key." + name, string.IsNullOrEmpty(value) ? null : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser)));
     static bool? usual;

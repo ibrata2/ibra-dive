@@ -58,8 +58,23 @@ static class Brain {
     /// These count in the picture's pixels. The others count in thousandths.
     public static bool Pixels { get { var m = Model.ToLowerInvariant(); return m.Contains("claude") || m.Contains("gpt"); } }
 
-    static Fail Explain(int code, Provider p) {
+    /// The service's own reason, without the key.
+    static string Reason(string text, Provider p) {
+        object r = null; try { r = Json.DeserializeObject(text); } catch (Exception) { }
+        var why = (At(r, "error", "message") ?? At(r, 0, "error", "message") ?? At(r, "error") ?? At(r, "message")) as string ?? "";
+        var key = Secret(p.Id); if (key != "") why = why.Replace(key, "…");
+        why = System.Text.RegularExpressions.Regex.Replace(why, @"\s+", " ").Trim(); return why.Length > 260 ? why.Substring(0, 260) + "…" : why;
+    }
+    static Fail Explain(int code, Provider p, string text = "") {
+        var why = Reason(text, p); var f = Plain(code, p, why.ToLowerInvariant());
+        return why == "" ? f : new Fail(f.Status, f.Message + "\n\u200E" + why + " (" + code + ")");
+    }
+    static Fail Plain(int code, Provider p, string why) {
         var who = p.Id == "custom" ? ModelOf(p) : p.Name;
+        if (why.Contains("denied access")) return new Fail(403, T(who + " مانع هذا المشروع. سوي مفتاح بمشروع جديد، وإذا بقى سوي مفتاح بحساب كوكل ثاني.", who + " blocked this project. Make a key in a new project, or with another Google account."));
+        if (why.Contains("leaked")) return new Fail(403, T("هذا المفتاح انكشف وكوكل وقفته. سوي مفتاح جديد.", "This key was exposed, so it was turned off. Make a new one."));
+        if (why.Contains("location is not supported")) return new Fail(403, T("كوكل ما تفتح الخدمة من مكان اتصالك الحالي. إذا مشغل VPN سده أو بدّل بلده.", "Google doesn’t offer this where your connection is. If a VPN is on, turn it off or change its country."));
+        if (why.Contains("api key") || why.Contains("auth key") || why.Contains("api_key")) return new Fail(401, T(who + " يكول المفتاح مو صحيح. انسخه كامل من جديد، أو سوي مفتاح جديد.", who + " says the key isn’t valid. Copy the whole key again, or make a new one."));
         switch (code) {
             case 400: return new Fail(code, T("الموديل رفض الطلب. جرّب موديل ثاني أو تأكد من المفتاح.", "The model turned down the request. Try another model or check the key."));
             case 401: case 403: return new Fail(code, T(who + " ما قبل المفتاح. وصّله من جديد.", who + " didn’t accept the key. Connect it again."));
@@ -79,11 +94,11 @@ static class Brain {
             try { using (var r = await web.SendAsync(q, stop)) { code = (int)r.StatusCode; text = await r.Content.ReadAsStringAsync(); } }
             catch (HttpRequestException) { throw new Fail(0, T("ما وصلت للذكاء. افحص الإنترنت.", "Couldn’t reach the AI. Check your internet.")); }
             catch (TaskCanceledException) when (!stop.IsCancellationRequested) { throw new Fail(0, T("الذكاء تأخر هواية. جرّب مرة ثانية.", "The AI took too long. Try again.")); }
-            if (code != 200) throw Explain(code, p);
+            if (code != 200) throw Explain(code, p, text);
             IDictionary<string, object> reply = null;
             try { reply = Read(text); } catch (ArgumentException) { }
             if (reply == null) throw new Fail(500, T("رد الذكاء ما انفهم.", "The AI’s answer wasn’t readable."));
-            if (At(reply, "error") is IDictionary<string, object> e) throw Explain(At(e, "code") is int c ? c : 500, p);
+            if (At(reply, "error") is IDictionary<string, object> e) throw Explain(At(e, "code") is int c ? c : 500, p, text);
             return reply;
         }
     }

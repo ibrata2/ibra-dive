@@ -6,11 +6,12 @@ New-Item HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null; Set-ItemPrope
 $data = "$env:APPDATA\Ibra Dive"; New-Item $data -ItemType Directory -Force | Out-Null
 (Get-CimInstance Win32_OperatingSystem).Caption | Tee-Object shots\system.txt
 (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }; (New-Object -ComObject Shell.Application).MinimizeAll()
-foreach ($p in 'setup', 'home', 'settings', 'ai', 'help', 'about', 'call') {
+$no = Start-Process python -ArgumentList 'Tests/Windows/denied.py', 'shots' -PassThru -NoNewWindow; Start-Sleep 2
+foreach ($p in 'denied', 'setup', 'home', 'settings', 'ai', 'help', 'about', 'call') {
   Set-Content "$data\settings.json" '{"lang":"ar","setup":"1"}'; $env:DIVE_PAGE = $p; $a = Start-Process build\windows-test\IbraDive.exe -PassThru; Start-Sleep 5; Shot "page-$p"
   if ($a.HasExited) { "PAGE $p CLOSED $($a.ExitCode)" | Tee-Object -Append shots\result.txt }; Stop-Process $a -Force -ErrorAction SilentlyContinue; Start-Sleep 1
 }
-Remove-Item env:DIVE_PAGE
+Remove-Item env:DIVE_PAGE; Stop-Process $no -Force -ErrorAction SilentlyContinue; $key = (Get-Content shots\denied.log -ErrorAction SilentlyContinue | Select-Object -First 1) -eq 'Bearer AQ.Ab_c-1'; "KEY $(if ($key) { 'ok' } else { 'WRONG' })" | Tee-Object -Append shots\result.txt
 # A sentence between two silences, spoken by Windows itself, goes through the same cutting as a microphone.
 Add-Type -AssemblyName System.Speech; $v = New-Object Speech.Synthesis.SpeechSynthesizer; $f = New-Object Speech.AudioFormat.SpeechAudioFormatInfo 16000, Sixteen, Mono; $v.SetOutputToWaveFile("$pwd\shots\said.wav", $f)
 $t = New-Object Speech.Synthesis.PromptBuilder; $t.AppendBreak([TimeSpan]::FromSeconds(1)); $t.AppendText('write a note and then try the calculator'); $t.AppendBreak([TimeSpan]::FromSeconds(2)); $v.Speak($t); $v.Dispose()
@@ -41,4 +42,4 @@ $ok = Test-Path $exe; $a = Start-Process $exe -PassThru; Start-Sleep 5; Shot 'in
 Start-Process $exe; Start-Sleep 2; $ok = $ok -and @(Get-Process IbraDive).Count -eq 1
 Start-Process "$env:LOCALAPPDATA\Programs\Ibra Dive\unins000.exe" -ArgumentList '/VERYSILENT' -Wait; Start-Sleep 2; $ok = $ok -and -not (Test-Path $exe)
 "INSTALL $(if ($ok) { 'ok' } else { 'WRONG' })" | Tee-Object -Append shots\result.txt
-if ($l -match 'WRONG' -or $l -notmatch 'CONFIRM ok' -or $l -notmatch 'END paired True kept True' -or $l -notmatch 'heard' -or -not $ok -or (Test-Path shots\errors.txt)) { exit 1 }
+if ($l -match 'WRONG' -or $l -notmatch 'CONFIRM ok' -or $l -notmatch 'END paired True kept True' -or $l -notmatch 'heard' -or -not $ok -or -not $key -or (Test-Path shots\errors.txt)) { exit 1 }

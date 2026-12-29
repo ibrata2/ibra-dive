@@ -194,12 +194,12 @@ sealed class MainWindow : Window {
         if (at.Id == "gemini") box.Add(Make.Text(T("بالخطة المجانية كوكل ممكن تستخدم اللي ترسله لتحسين خدماتها، وعدد الطلبات باليوم محدود.", "On the free plan Google may use what you send to improve its services, and requests per day are limited."), 12, Tint.Detail));
         else if (at.Id != "custom" && !Brain.Hears) box.Add(Make.Text(T("السمع يحتاج مفتاح Gemini المجاني هم. اختار Gemini فوك واحفظ مفتاحه، وبعدها ارجع لهاي الخدمة.", "Hearing you also needs the free Gemini key. Choose Gemini above, save its key, then come back to this service."), 12, Tint.Detail));
         yield return Make.Box(Make.Stack(10, box.ToArray()));
-        if (at.Id != "custom") yield return Make.Sheet(T("الموديل", "Model"), at.Models.Concat(new[] { Brain.Model }).Concat(others).Distinct().Select(m => Make.Row(m, null, m == Brain.Model ? "●" : "○", () => { Store.Put("model." + at.Id, m); Draw(); }))
+        if (at.Id != "custom") yield return Make.Sheet(T("الموديل", "Model"), at.Models.Concat(new[] { Brain.Model }).Concat(others).Distinct().Select(m => Make.Row("\u200E" + m, null, m == Brain.Model ? "●" : "○", () => { Store.Put("model." + at.Id, m); Draw(); }))
             .Concat(others.Count > 0 ? new UIElement[0] : new[] { Make.Row(T("موديلات ثانية", "Other models"), null, "›", async () => { try { others = await Brain.Models(); } catch (Fail f) { note = f.Message; } Draw(); }) }).ToArray());
         if (saved) yield return Make.Sheet(null, Make.Row(T("مسح المفتاح من الحاسبة", "Remove the key from this PC"), null, null, () => { Keep(at.Id, ""); note = ""; Draw(); }));
     }
-    async void Test(string key) {
-        if (key.Trim() != "") Keep(Brain.At_.Id, key.Trim());
+    public async void Test(string key) {
+        if (Clean(key) != "") Keep(Brain.At_.Id, Clean(key));
         if (!Brain.Ready) { note = T("الصق المفتاح أول.", "Paste the key first."); Draw(); return; }
         testing = true; note = ""; Draw();
         try {

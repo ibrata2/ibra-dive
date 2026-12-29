@@ -217,7 +217,7 @@ public class Main extends Activity {
   final EditText key=field(g,p.id.equals("custom")?t("المفتاح، إذا موجود","Key, if there is one"):Brain.key().isEmpty()?t("الصق المفتاح هنا","Paste the key here"):t("المفتاح محفوظ. الصق غيره للتبديل.","The key is saved. Paste another to replace it."),"",true);
   Ui.gap(g,12);final TextView[] b=new TextView[1];
   b[0]=Ui.button(this,t("حفظ وتجربة","Save and test"),0,()->{
-   String k=key.getText().toString().trim();if(!k.isEmpty())Store.secret(p.id,k);
+   String k=key.getText().toString().replaceAll("[^!#-&(-~]|[`,;]","");if(!k.isEmpty())Store.secret(p.id,k);
    if(base!=null){Store.put("custom.base",base.getText().toString().trim());Store.put("model.custom",model.getText().toString().trim());}
    if(!Brain.ready()){toast(t("الصق المفتاح أول.","Paste the key first."));return;}
    b[0].setText(t("أجرّب…","Testing…"));b[0].setEnabled(false);

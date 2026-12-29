@@ -77,7 +77,7 @@ static class SelfTest {
             for (var i = 44; i + 1600 <= raw.Length; i += 1600) { var b = new short[800]; Buffer.BlockCopy(raw, i, b, 0, 1600); await System.Threading.Tasks.Task.Run(() => ears.Hear(b)); await System.Threading.Tasks.Task.Delay(12); }
         } else Call.Now.Take("اكتبلي ملاحظة وبعدها جرب الحاسبة");
     }
-    static void Window_(string page) { if (page == "call") { Call.Now.Start(); return; } App.Window.Go(page); }
+    static void Window_(string page) { if (page == "call") { Call.Now.Start(); return; } if (page == "denied") { Store.Put("brain", "custom"); Store.Put("custom.base", "http://127.0.0.1:8098/v1"); Store.Put("model.custom", "test-model"); App.Window.Go("ai"); App.Window.Test(" \u200F\"AQ.Ab_c-1\" "); return; } App.Window.Go(page); }
 }
 #endif
 }
