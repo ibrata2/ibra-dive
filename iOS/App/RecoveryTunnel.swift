@@ -39,7 +39,8 @@ import Foundation
            let to=data.range(of:Data("</string>".utf8),in:from.upperBound..<data.endIndex) {
             covers=String(decoding:data[from.upperBound..<to.lowerBound],as:UTF8.self).split(separator:".",maxSplits:1).last.map(String.init) ?? "unknown"
         }
-        return " signed=\(signed) covers=\(covers) route=\(installedRoute ?? "removed") app=\(Bundle.main.bundleIdentifier ?? "") appAllows=\(allows(Bundle.main.bundleURL)) routeAllows=\(allows(folder))"
+        let shape="route[\(SignatureCheck.words(folder.flatMap {Bundle(url:$0)?.executableURL}))] main[\(SignatureCheck.words(Bundle.main.executableURL))]"
+        return " \(shape) signed=\(signed) covers=\(covers) route=\(installedRoute ?? "removed") app=\(Bundle.main.bundleIdentifier ?? "") appAllows=\(allows(Bundle.main.bundleURL)) routeAllows=\(allows(folder))"
     }()
     private var session:NETunnelProviderSession?
     private(set) var shared=false
